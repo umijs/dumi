@@ -1,5 +1,5 @@
 import { SP_ROUTE_PREFIX } from '@/constants';
-import { useAppData, useDemo, useSiteData } from 'dumi';
+import { useAppData, useDemo, useLocale, useSiteData } from 'dumi';
 import React, { ComponentType, createElement, type FC } from 'react';
 import type { IDemoData, IPreviewerProps } from '../types';
 
@@ -29,6 +29,7 @@ export interface IDumiDemoProps {
 const InternalDumiDemo = (props: IDumiDemoProps) => {
   const { historyType } = useSiteData();
   const { basename } = useAppData();
+  const { id: locale } = useLocale();
   const { id, loader, version } = props.demo;
   const demo = (useDemo as UseDemo)(id, loader, version)!;
   const { component, asset, renderOpts } = demo;
@@ -58,9 +59,8 @@ const InternalDumiDemo = (props: IDumiDemoProps) => {
   }
 
   const isHashRoute = historyType === 'hash';
-  const routeQuery = demo.routeId
-    ? `?routeId=${encodeURIComponent(demo.routeId)}`
-    : '';
+  const routeQuery = new URLSearchParams({ locale });
+  if (demo.routeId) routeQuery.set('routeId', demo.routeId);
 
   return (
     <Previewer
@@ -71,7 +71,7 @@ const InternalDumiDemo = (props: IDumiDemoProps) => {
         // when use hash route, browser can automatically handle relative paths starting with #
         `${isHashRoute ? `#` : ''}${basename}${SP_ROUTE_PREFIX}demos/${
           props.demo.id
-        }${routeQuery}`
+        }?${routeQuery}`
       }
       {...props.previewerProps}
     >
