@@ -202,6 +202,7 @@ export function buildLoaderContextContent(
   demoAssetsFile?: string,
   alias?: IApi['config']['alias'],
   cacheSession?: string,
+  production = false,
 ): string {
   const refs = toTechStackRefs(techStacks);
 
@@ -222,7 +223,9 @@ export function buildLoaderContextContent(
     `exports.alias = ${JSON.stringify(alias)};\n` +
     (cacheSession === undefined
       ? ''
-      : `exports.cacheSession = ${JSON.stringify(cacheSession)};\n`) +
+      : `exports.${
+          production ? 'productionCacheSession' : 'cacheSession'
+        } = ${JSON.stringify(cacheSession)};\n`) +
     `exports.demoAssetsFile = ${JSON.stringify(demoAssetsFile)};\n` +
     `exports.extraRemarkPlugins = ${toPluginRefs(
       extraRemarkPlugins,

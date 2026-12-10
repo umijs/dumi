@@ -2,20 +2,55 @@ import { vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   getRouteMetaById: vi.fn(),
+  matchRoutes: vi.fn(),
 }));
 
 vi.mock('dumi', () => ({
   getRouteMetaById: mocks.getRouteMetaById,
-  matchRoutes: vi.fn(),
+  matchRoutes: mocks.matchRoutes,
   useAppData: vi.fn(),
   useLocation: vi.fn(),
   useRouteData: vi.fn(),
 }));
 
-import { getCachedRouteMeta } from './useRouteMeta';
+import { getCachedRouteMeta, matchServerRoute } from './useRouteMeta';
 
 afterEach(() => {
   mocks.getRouteMetaById.mockReset();
+  mocks.matchRoutes.mockReset();
+});
+
+test('shares manual matches within one server render', () => {
+  const first = { clientRoutes: [] } as any;
+  const second = { clientRoutes: first.clientRoutes } as any;
+  const one = { id: 'one' };
+  const two = { id: 'two' };
+  mocks.matchRoutes
+    .mockReturnValueOnce([{ route: one }])
+    .mockReturnValueOnce([{ route: two }])
+    .mockReturnValueOnce(undefined);
+
+  expect(matchServerRoute(first, '/docs')).toBe(one);
+  expect(matchServerRoute(first, '/docs')).toBe(one);
+  expect(matchServerRoute(second, '/docs')).toBe(two);
+  expect(matchServerRoute(first, '/missing')).toBeUndefined();
+  expect(matchServerRoute(first, '/missing')).toBeUndefined();
+  expect(mocks.matchRoutes).toHaveBeenCalledTimes(3);
+});
+
+test('refreshes a server match when its route array changes', () => {
+  const app = { clientRoutes: [] } as any;
+  const initial = { id: 'initial' };
+  const replacement = { id: 'replacement' };
+  mocks.matchRoutes
+    .mockReturnValueOnce([{ route: initial }])
+    .mockReturnValueOnce([{ route: replacement }]);
+
+  expect(matchServerRoute(app, '/docs')).toBe(initial);
+  app.clientRoutes = [];
+  expect(matchServerRoute(app, '/docs')).toBe(replacement);
+  expect(matchServerRoute(app, '/docs')).toBe(replacement);
+  expect(mocks.matchRoutes).toHaveBeenCalledTimes(2);
 });
 
 test('prefers fresh Markdown metadata after an HMR revision', () => {

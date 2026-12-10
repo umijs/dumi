@@ -100,9 +100,13 @@ test.each([
       expect(api.writeTmpFile).toHaveBeenCalledTimes(
         'utoopack' in config ? 1 : 0,
       );
+      const generated = api.writeTmpFile.mock.calls
+        .map(([file]) => file.content)
+        .join('');
+      expect(generated).not.toContain('exports.cacheSession');
       expect(
-        api.writeTmpFile.mock.calls.map(([file]) => file.content).join(''),
-      ).not.toContain('cacheSession');
+        /exports\.productionCacheSession = "[a-f0-9]{32}"/.test(generated),
+      ).toBe(env === 'production' && 'utoopack' in config && cache !== 'none');
     } finally {
       if (cache) vi.unstubAllEnvs();
     }

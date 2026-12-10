@@ -134,7 +134,8 @@ export default (api: IApi) => {
       if (api.config.utoopack) {
         const demoAssetsFile = getUtoopackDemoAssetsFile(api);
         const cacheSession =
-          api.env === 'development' && process.env.DUMI_CACHE !== 'none'
+          (api.env === 'development' || api.env === 'production') &&
+          process.env.DUMI_CACHE !== 'none'
             ? (utoopackCacheSession ??= randomBytes(16).toString('hex'))
             : undefined;
 
@@ -152,6 +153,7 @@ export default (api: IApi) => {
             demoAssetsFile,
             api.config.alias,
             cacheSession,
+            api.env === 'production',
           ),
         });
       }
