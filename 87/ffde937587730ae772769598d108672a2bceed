@@ -1,0 +1,59 @@
+src/features/compile/index.ts
+  s_4014d78c0d95b4::t_e213516ae42b37 137-138,156
+src/templates/meta/runtime.ts.tpl
+  s_4014d78c0d95b4::t_277f3d0429c05d 25-28
+src/features/compile/index.test.ts
+  s_4014d78c0d95b4::t_1fc48519dd1717 103-106
+  s_4014d78c0d95b4::t_7b41d36db4bab3 108-109
+src/loaders/markdown/cache.test.ts
+  s_4014d78c0d95b4::t_1fc48519dd1717 193-202,211-218,221-237,827
+  s_4014d78c0d95b4::t_6c04a4d0fd988c 203-210,219-220
+  s_4014d78c0d95b4::t_83c32b5ef930bc 828,861-863,865-894
+  s_4014d78c0d95b4::t_40f910b398bc79 864
+  s_4014d78c0d95b4::t_605a0dd6a6fe28 823-826,829-860
+src/loaders/markdown/worker.fork.test.ts
+  s_4014d78c0d95b4::t_6086dc32770ac5 9-27,31-63,67-73
+  s_4014d78c0d95b4::t_d0399e0c11b27c 28-30,64-66
+src/client/theme-api/useRouteMeta.ts
+  s_4014d78c0d95b4::t_277f3d0429c05d 99-112,115-126,134-135,142-143
+  s_4014d78c0d95b4::t_8bc80ef9c558b1 113-114
+src/features/meta.test.ts
+  s_4014d78c0d95b4::t_83c32b5ef930bc 1-2,5,63-65,75-79,84-93,98-123
+  s_4014d78c0d95b4::t_40f910b398bc79 66-74,80-83,94-97,124-129
+  s_4014d78c0d95b4::t_5016cd9dbbf371 130
+src/loaders/markdown/index.ts
+  s_4014d78c0d95b4::t_1fc48519dd1717 11-14,919-923,929
+  s_4014d78c0d95b4::t_e213516ae42b37 728,737,758,760-763,792-795,797-798,800,834,847-849,852,867-902,905-918,924-927,930-935,939-943,946-949
+  s_4014d78c0d95b4::t_d78431d82277c7 850-851,936-938
+src/loaders/markdown/shareProductionTransform.ts
+  s_4014d78c0d95b4::t_e213516ae42b37 2-5,26-58
+  s_4014d78c0d95b4::t_1fc48519dd1717 1,6-25
+src/features/compile/utoopackLoaders.ts
+  s_4014d78c0d95b4::t_e213516ae42b37 205
+  s_4014d78c0d95b4::t_dade18c5d272a1 226-228
+src/client/theme-api/useRouteMeta.test.ts
+  s_4014d78c0d95b4::t_277f3d0429c05d 5,10,16,20-39
+  s_4014d78c0d95b4::t_83c32b5ef930bc 41-53
+  s_4014d78c0d95b4::t_992e0f0ea5176c 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "87ffde937587730ae772769598d108672a2bceed",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "qoder/smodel"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1fc48519dd1717": 2,
+    "t_277f3d0429c05d": 2,
+    "t_e213516ae42b37": 2
+  }
+}
