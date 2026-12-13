@@ -56,6 +56,25 @@ export default (api: IApi) => {
     // make sure before umi exportStatic
     before: 'exportStatic',
     fn(memo) {
+      // Check the final config, including worker options supplied by plugins,
+      // just before Umi creates its pool. A custom adapter takes precedence.
+      // Older Umi versions do not declare this optional setting.
+      const { prerenderWorkers: workers } = (api.config.exportStatic || {}) as {
+        prerenderWorkers?: { count: number; stateModule?: string };
+      };
+      if (
+        api.config.ssr &&
+        workers &&
+        workers.count > 1 &&
+        !workers.stateModule &&
+        (api.pkg.dependencies?.['antd-style'] ||
+          api.pkg.devDependencies?.['antd-style'] ||
+          api.pkg.peerDependencies?.['antd-style'] ||
+          api.pkg.optionalDependencies?.['antd-style'])
+      ) {
+        workers.stateModule = require.resolve('./antdStylePrerender');
+      }
+
       // append demo routes to exportHtmlData
       // why not generate html content for each demo then push to memo?
       // because umi exportStatic will handle relative publicPath

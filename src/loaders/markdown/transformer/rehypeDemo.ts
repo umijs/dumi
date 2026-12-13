@@ -475,8 +475,13 @@ export default function rehypeDemo(
                   });
 
                   if (opts.useUtoopackDemoHMR) {
+                    // Localized pages can share a demo ID and its dependencies,
+                    // but each loader returns the owning page's route metadata.
                     propDemo.version = getContentHash(
-                      JSON.stringify(asset.dependencies),
+                      JSON.stringify([
+                        winPath(path.relative(opts.cwd, opts.fileAbsPath)),
+                        asset.dependencies,
+                      ]),
                     );
                   }
 
