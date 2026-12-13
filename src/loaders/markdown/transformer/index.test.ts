@@ -79,6 +79,30 @@ test('markdown transformer: skips local demo loader by default', async () => {
   expect(ret.content).not.toContain('"version":');
 });
 
+test('localized pages do not share cached demo route metadata', async () => {
+  const load = async (locale: string) => {
+    const file = path.join(CASES_DIR, 'demo', `index.${locale}.md`);
+    const { content, meta } = await transformer(
+      '<code src="./demo.jsx"></code>',
+      {
+        ...getTransformerOptions(file, true),
+        locales: [
+          { id: 'en-US', name: 'English', base: '/' },
+          { id: 'zh-CN', name: '中文', base: '/zh-CN' },
+        ],
+      },
+    );
+    const version = content.match(/"version":\s*"([^"]+)"/)?.[1];
+    expect(version).toBeTruthy();
+    return { id: meta.demos![0].id, version };
+  };
+  const en = await load('en-US');
+  const zh = await load('zh-CN');
+  expect(zh.id).toBe(en.id);
+  expect(zh.version).not.toBe(en.version);
+  expect(await load('en-US')).toEqual(en);
+});
+
 test('markdown transformer: hoists repeated large demo props for utoopack HMR', async () => {
   const fileAbsPath = path.join(CASES_DIR, 'demo', 'shared-props.md');
   const content = [

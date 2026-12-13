@@ -231,6 +231,22 @@ export default defineConfig({
 
 注意：utoopack 依赖 Node.js 20 及以上版本。
 
+### 并行预渲染
+
+使用 Umi 4.7.46 及以上版本时，开启 SSR 的文档站可通过 `exportStatic.prerenderWorkers.count` 设置并行预渲染的线程数。默认串行渲染。每个线程会加载一份 SSR 入口，建议从 2 个线程开始，根据构建耗时和内存占用调整。
+
+```ts
+export default defineConfig({
+  utoopack: {},
+  ssr: { builder: 'utoopack' },
+  exportStatic: { prerenderWorkers: { count: 2 } },
+});
+```
+
+站点直接依赖 `antd-style` 时，dumi 会在并行预渲染期间自动将各线程的 Emotion 样式缓存合并到主线程。已有的样式提取插件可以继续使用，无需另写 `stateModule`。
+
+如果站点依赖其他跨页面共享的状态，请使用 Umi 的 [`stateModule`](https://umijs.org/docs/api/config#exportstatic) 自行同步，或保持串行渲染。显式配置的 `stateModule` 优先，此时需由它负责同步全部状态，包括样式。
+
 ## 主题配置项
 
 通过 `themeConfig` 可配置传递给主题的配置项：
