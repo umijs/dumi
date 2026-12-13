@@ -2,6 +2,7 @@ import type { IApi } from '@/types';
 import { createRouteId } from '@umijs/core/dist/route/utils';
 import { lodash, Mustache, winPath } from '@umijs/utils';
 import path from 'path';
+import { shouldDeferImports } from './compile/utils';
 import { TABS_META_PATH } from './meta';
 import { getTabKeyFromFile, isTabRouteFile } from './tabs/utils';
 
@@ -31,6 +32,7 @@ export default (api: IApi) => {
     key: string;
     id: string;
     file: string;
+    lazy?: boolean;
     title?: string;
     titleIntlId?: string;
   }[] = [];
@@ -73,6 +75,11 @@ export default (api: IApi) => {
           key: tabKey,
           id: routeId,
           file: route.file,
+          // Markdown tabs only export a page component. Plugin tabs can also
+          // provide synchronous Action and Extra exports.
+          lazy:
+            route.file.endsWith('.md') &&
+            shouldDeferImports(api.env, api.config.utoopack),
         });
         if (!routesTabMapping[parentFile]?.includes(routeId)) {
           routesTabMapping[parentFile] ??= [];
@@ -144,8 +151,24 @@ export default (api: IApi) => {
       noPluginDir: true,
       path: TABS_META_PATH,
       content: Mustache.render(
-        `{{#tabs}}
+        `{{#hasLazyTabs}}
+import { createElement, lazy, Suspense } from 'react';
+import Loading from '@@/dumi/theme/loading';
+
+function lazyTab(load) {
+  const Page = lazy(load);
+  return {
+    default: () => createElement(Suspense, { fallback: createElement(Loading) }, createElement(Page)),
+  };
+}
+{{/hasLazyTabs}}
+{{#tabs}}
+{{#lazy}}
+const tab{{{index}}} = lazyTab(() => import('{{{file}}}'));
+{{/lazy}}
+{{^lazy}}
 import * as tab{{{index}}} from '{{{file}}}';
+{{/lazy}}
 {{/tabs}}
 
 export const tabs = {
@@ -154,7 +177,7 @@ export const tabs = {
   {{/tabs}}
 }
 `,
-        { tabs },
+        { tabs, hasLazyTabs: tabs.some((tab) => tab.lazy) },
       ),
     });
   });

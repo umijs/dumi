@@ -932,3 +932,56 @@ test('production entries publish atomically and clean up a failed write', async 
   expect(cache.getSync(key)).toEqual(updated);
   expect(fs.readdirSync(path.dirname(cache.path(key)))).toHaveLength(1);
 });
+
+test('lazy frontmatter watches source files without populating the page cache', async () => {
+  const fixture = createFixture();
+  const load = await fixture.restart();
+  const options = {
+    lazyDynamicImports: true,
+  };
+  const meta = await load(options);
+  expect(transform.mock.calls[0][1].routeMetaOnly).toBe(true);
+  expect(meta.output).toContain(
+    "import('" + path.join(fixture.dir, 'index.md') + "?type=demo')",
+  );
+  expect(meta.addedDependencies).toEqual(
+    expect.arrayContaining(
+      ['demo.tsx', 'demo.md', 'embedded.md'].map((name) =>
+        path.join(fixture.dir, name),
+      ),
+    ),
+  );
+  await load({ ...options, mode: 'markdown' });
+  await load({ ...options, mode: 'text' });
+  await load(options);
+  expect(transform).toHaveBeenCalledTimes(2);
+  expect(transform.mock.calls[1][1].routeMetaOnly).toBeUndefined();
+
+  fs.writeFileSync(
+    path.join(fixture.dir, 'demo.tsx'),
+    'export default () => 1;',
+  );
+  await Promise.all([load(options), load({ ...options, mode: 'markdown' })]);
+  expect(transform).toHaveBeenCalledTimes(3);
+  expect(transform.mock.calls[2][1].routeMetaOnly).toBeUndefined();
+});
+
+test.each(['onBlockLoad', 'generateMetadata', 'generateSources'] as const)(
+  'lazy metadata falls back to full parsing with %s',
+  async (hook) => {
+    const load = await createFixture().restart();
+    const meta = await load({
+      lazyDynamicImports: true,
+      techStacks: [{ [hook]: vi.fn() } as any],
+    });
+    expect(transform.mock.calls[0][1].routeMetaOnly).toBeUndefined();
+    expect(meta.output).not.toContain('webpackChunkName');
+  },
+);
+
+test('eager imports keep the full metadata transform and the named demo group', async () => {
+  const load = await createFixture().restart();
+  const meta = await load({ lazyDynamicImports: false });
+  expect(transform.mock.calls[0][1].routeMetaOnly).toBeUndefined();
+  expect(meta.output).toContain('webpackChunkName');
+});

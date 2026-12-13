@@ -332,3 +332,72 @@ describe('markdown transformer: custom anchor', () => {
     ]);
   });
 });
+
+test('route metadata honors custom titles and visibility without compiling JSX', async () => {
+  const fileAbsPath = path.join(CASES_DIR, 'demo', 'index.md');
+  const content = [
+    '## Examples',
+    '',
+    '```jsx',
+    'export default () => <>Hello</>;',
+    '```',
+    '',
+    '<code src="./demo.jsx">Example</code>',
+    '',
+    '<code src="./demo.jsx" id="inline-demo" inline>Inline</code>',
+  ].join('\n');
+  const stack = new SharedPreviewerPropsTechStack();
+  const transform = vi.spyOn(stack, 'transformCode');
+  const preview = vi
+    .spyOn(stack, 'generatePreviewerProps')
+    .mockImplementation((props) => ({
+      ...props,
+      title: props.title ? 'Custom title' : undefined,
+      debug: true,
+      dependencyVersions: { react: '18' },
+    }));
+  const opts = {
+    ...getTransformerOptions(fileAbsPath, true),
+    techStacks: [stack],
+  };
+  const partial = await transformer(content, { ...opts, routeMetaOnly: true });
+  expect(partial.content).toBe('');
+  expect(transform).not.toHaveBeenCalled();
+  expect(preview).toHaveBeenCalledTimes(2);
+  const full = await transformer(content, opts);
+  expect(transform).toHaveBeenCalled();
+  expect(preview).toHaveBeenCalledTimes(4);
+  expect(partial.meta.toc).toEqual(full.meta.toc);
+  expect(partial.meta.toc).toContainEqual(
+    expect.objectContaining({ title: 'Custom title', _debug_demo: true }),
+  );
+  expect(partial.meta.demos?.map((demo) => demo.id)).toEqual(
+    full.meta.demos?.map((demo) => demo.id),
+  );
+  expect(partial.meta.demos?.[2]).toMatchObject({
+    resolveMap: { 'demo.jsx': path.join(CASES_DIR, 'demo', 'demo.jsx') },
+  });
+});
+
+test('route metadata uses localized titles from code block frontmatter', async () => {
+  const fileAbsPath = path.join(CASES_DIR, 'demo', 'index.zh-CN.md');
+  const content = [
+    '```jsx',
+    '/**',
+    ' * title: Example',
+    ' * title.zh-CN: 示例',
+    ' */',
+    'export default () => null;',
+    '```',
+  ].join('\n');
+  const opts = {
+    ...getTransformerOptions(fileAbsPath, true),
+    locales: [{ id: 'zh-CN', name: '中文', suffix: '-cn' }],
+  };
+  const partial = await transformer(content, { ...opts, routeMetaOnly: true });
+  const full = await transformer(content, opts);
+  expect(partial.meta.toc).toEqual(full.meta.toc);
+  expect(partial.meta.toc).toContainEqual(
+    expect.objectContaining({ title: '示例' }),
+  );
+});

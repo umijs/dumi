@@ -3,7 +3,11 @@ import type { IApi, IDumiTechStack } from '@/types';
 import esbuild from '@umijs/bundler-utils/compiled/esbuild';
 import { register } from '@umijs/utils';
 import path from 'path';
-import { getCodeBlockBabelPlugins, shouldDisabledLiveDemo } from './utils';
+import {
+  getCodeBlockBabelPlugins,
+  shouldDeferImports,
+  shouldDisabledLiveDemo,
+} from './utils';
 
 const mdLoaderPath = require.resolve('../../loaders/markdown');
 const utilsRegisterPath = require.resolve('@umijs/utils');
@@ -250,7 +254,9 @@ export const getUtoopackRules = (
   );
 
   const cfgResolve = config.resolve ?? {};
+  const lazyImports = shouldDeferImports(api.env, config.utoopack);
   const serializableBaseOpts = toSerializable({
+    ...(lazyImports && { lazyDynamicImports: true }),
     cwd: api.cwd,
     alias: config.alias || {},
     resolve: {

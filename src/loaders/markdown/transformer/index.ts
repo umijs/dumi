@@ -6,7 +6,7 @@ import { isVersionInRange } from '@/utils';
 import type { PluginItem } from '@umijs/bundler-utils/compiled/@babel/core';
 import enhancedResolve, { type ResolveOptions } from 'enhanced-resolve';
 import type { IRoute } from 'umi';
-import type { Plugin, Processor } from 'unified';
+import type { FrozenProcessor, Plugin, Processor } from 'unified';
 import type { Data } from 'vfile';
 import rehypeDemo from './rehypeDemo';
 import rehypeDesc from './rehypeDesc';
@@ -75,6 +75,7 @@ export interface IMdTransformerOptions {
   cwd: string;
   fileAbsPath: string;
   useUtoopackDemoHMR?: boolean;
+  routeMetaOnly?: boolean;
   collectSideEffectStyles?: boolean;
   alias: ResolveOptions['alias'];
   parentAbsPath?: string;
@@ -209,6 +210,7 @@ export default async (
       fileLocale,
       useUtoopackDemoHMR: opts.useUtoopackDemoHMR,
       collectSideEffectStyles: opts.collectSideEffectStyles,
+      routeMetaOnly: opts.routeMetaOnly,
       resolve: opts.resolve,
       resolver,
       codeBlockBabelPlugins: opts.codeBlockBabelPlugins,
@@ -236,7 +238,16 @@ export default async (
   // info available to all plugins
   processor.data('fileAbsPath', opts.fileAbsPath);
 
-  const result = await processor.use(rehypeJsxify).process(raw);
+  if (opts.routeMetaOnly) {
+    // Preserve remark and rehype hooks, including custom heading and TOC edits.
+    processor.use(function skipPageJSX(this: FrozenProcessor) {
+      this.Compiler = () => '';
+    });
+  } else {
+    processor.use(rehypeJsxify);
+  }
+
+  const result = await processor.process(raw);
 
   return {
     content: String(result.value),

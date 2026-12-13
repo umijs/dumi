@@ -2,6 +2,19 @@ import type { PluginItem } from '@umijs/bundler-utils/compiled/@babel/core';
 import { logger } from '@umijs/utils';
 import { isArray } from '@umijs/utils/compiled/lodash';
 import { IApi } from 'umi';
+
+// Turbopack eagerly compiles dynamic imports with an explicit chunk name.
+export function shouldDeferImports(
+  env: IApi['env'],
+  utoopack: IApi['config']['utoopack'],
+) {
+  return (
+    env === 'development' &&
+    typeof utoopack === 'object' &&
+    utoopack?.devServer?.lazyDynamicImports === true
+  );
+}
+
 export const shouldDisabledLiveDemo = (api: IApi) => {
   const extraBabelPlugins = api.userConfig.extraBabelPlugins;
   const disableFlag =
