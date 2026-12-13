@@ -1,5 +1,6 @@
 import type { IThemeLoadResult } from '@/features/theme/loader';
 import { UTOOPACK_LOADER_CTX_KEY } from '@/loaders/constants';
+import { winPath } from '@umijs/utils';
 import fs from 'fs';
 import Module from 'module';
 import os from 'os';
@@ -942,7 +943,7 @@ test('lazy frontmatter watches source files without populating the page cache', 
   const meta = await load(options);
   expect(transform.mock.calls[0][1].routeMetaOnly).toBe(true);
   expect(meta.output).toContain(
-    "import('" + path.join(fixture.dir, 'index.md') + "?type=demo')",
+    `import('${winPath(path.join(fixture.dir, 'index.md'))}?type=demo')`,
   );
   expect(meta.addedDependencies).toEqual(
     expect.arrayContaining(

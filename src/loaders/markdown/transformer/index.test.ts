@@ -1,4 +1,5 @@
 import type { IDumiTechStack } from '@/types';
+import { winPath } from '@umijs/utils';
 import glob from 'fast-glob';
 import fs from 'fs';
 import path from 'path';
@@ -375,7 +376,9 @@ test('route metadata honors custom titles and visibility without compiling JSX',
     full.meta.demos?.map((demo) => demo.id),
   );
   expect(partial.meta.demos?.[2]).toMatchObject({
-    resolveMap: { 'demo.jsx': path.join(CASES_DIR, 'demo', 'demo.jsx') },
+    resolveMap: {
+      'demo.jsx': winPath(path.join(CASES_DIR, 'demo', 'demo.jsx')),
+    },
   });
 });
 
