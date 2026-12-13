@@ -1,0 +1,25 @@
+src/loaders/markdown/cache.test.ts
+  s_4014d78c0d95b4::t_8f11dc4a87c214 40,46,58,62,65-66,240-277
+src/loaders/markdown/index.ts
+  s_4014d78c0d95b4::t_8201480c339be4 691,707-715,914-933,935
+src/loaders/markdown/transformer/index.ts
+  s_4014d78c0d95b4::t_b406b8356a7a18 128-132,165-169
+src/loaders/markdown/transformer/remarkEmbed.ts
+  s_4014d78c0d95b4::t_b41794da4a7502 108-110,137-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "60337a4d0b59a821c00c100f6759c729a5a35b05",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}
