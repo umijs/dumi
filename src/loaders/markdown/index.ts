@@ -688,6 +688,7 @@ function emit(this: any, opts: IMdLoaderOptions, ret: IMdTransformerResult) {
 function getDepsCacheKey(
   deps: (typeof depsMapping)['0'] = [],
   cacheSession?: string,
+  embedContents?: Map<string, string>,
 ) {
   if (!cacheSession) {
     return JSON.stringify(
@@ -703,11 +704,15 @@ function getDepsCacheKey(
   );
 
   try {
-    return JSON.stringify(
-      files.map(
-        (file) => `${file}:${getContentHash(fs.readFileSync(file, 'utf-8'))}`,
-      ),
-    );
+    const keys = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf-8');
+      if (embedContents?.has(file) && embedContents.get(file) !== content) {
+        return undefined;
+      }
+      keys.push(`${file}:${getContentHash(content)}`);
+    }
+    return JSON.stringify(keys);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
@@ -906,15 +911,28 @@ export default function mdLoader(this: any, content: string) {
     ? `${cacheSession}:${first.cacheKey}`
     : first.cacheKey;
   const compute = async () => {
-    const ret = await transform(content, {
-      ...transformOptions,
-      fileAbsPath: winPath(this.resourcePath),
-      useUtoopackDemoHMR,
-      collectSideEffectStyles: Boolean(loaderContextPath),
-    });
-    const deps = ret.meta.embeds!.concat(getDemoSourceFiles(ret.meta.demos));
+    const embedContents = productionSession
+      ? new Map<string, string>()
+      : undefined;
+    const ret = await transform(
+      content,
+      {
+        ...transformOptions,
+        fileAbsPath: winPath(this.resourcePath),
+        useUtoopackDemoHMR,
+        collectSideEffectStyles: Boolean(loaderContextPath),
+      },
+      embedContents,
+    );
+    // A plugin can change an embed after parsing or register its own dependency.
+    // Share only when the bytes used by the transform match the cache key.
+    const embeds = ret.meta.embeds!;
+    if (embedContents && embeds.some((file) => !embedContents.has(file))) {
+      return ret;
+    }
+    const deps = embeds.concat(getDemoSourceFiles(ret.meta.demos));
     depsMapping[depsMappingKey] = deps;
-    const finalDepsKey = getDepsCacheKey(deps, cacheSession);
+    const finalDepsKey = getDepsCacheKey(deps, cacheSession, embedContents);
     if (finalDepsKey !== undefined) {
       const publish = productionSession
         ? (key: string, value: unknown) =>

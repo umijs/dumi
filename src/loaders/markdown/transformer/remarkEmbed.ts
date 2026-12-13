@@ -105,7 +105,9 @@ function remarkRawAST(this: FrozenProcessor) {
 }
 
 export default function remarkEmbed(
-  opts: Pick<IMdTransformerOptions, 'fileAbsPath' | 'alias'>,
+  opts: Pick<IMdTransformerOptions, 'fileAbsPath' | 'alias'> & {
+    embedContents?: Map<string, string>;
+  },
 ): Transformer<Root> {
   const resolver = enhancedResolve.create.sync({
     extensions: ['.md'],
@@ -132,7 +134,11 @@ export default function remarkEmbed(
             parsed.pathname!,
           ) as string;
 
-          let content = fs.readFileSync(absPath, 'utf-8');
+          // Keep the full input for cache validation, including nested and ranged embeds.
+          let content =
+            opts.embedContents?.get(absPath) ??
+            fs.readFileSync(absPath, 'utf-8');
+          opts.embedContents?.set(absPath, content);
 
           // extract content by hash (line range, regexp or vscode region)
           if (FILE_RANGE_RE.test(hash)) {

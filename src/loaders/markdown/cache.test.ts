@@ -37,13 +37,13 @@ afterEach(() => {
   });
 });
 
-function createFixture() {
+function createFixture(markdown = '# Documentation') {
   const dir = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'dumi-md-loader-cache-')),
   );
   fixtureDirs.push(dir);
   const files = {
-    'index.md': '# Documentation',
+    'index.md': markdown,
     'demo.tsx': "import './nested'; export default () => null;",
     'demo.md': 'Demo description',
     'nested.ts': 'export const value = 1;',
@@ -55,13 +55,15 @@ function createFixture() {
     fs.writeFileSync(path.join(dir, filename), contents);
   });
   const dependencies = ['demo.tsx', 'demo.md', 'nested.ts', 'embedded.md'];
-  transform.mockImplementation(async () => {
+  transform.mockImplementation(async (_raw, _opts, embedContents) => {
     const title = dependencies
       .map((file) => {
         const filePath = path.join(dir, file);
-        return fs.existsSync(filePath)
+        const content = fs.existsSync(filePath)
           ? fs.readFileSync(filePath, 'utf-8')
           : `Missing ${file}`;
+        if (file === 'embedded.md') embedContents?.set(filePath, content);
+        return content;
       })
       .join('\n');
 
@@ -232,6 +234,44 @@ test('SSR and client workers share the transform and still emit each query and a
     await fixture.restart()
   )({ ...options, mode: 'frontmatter' });
   expect(changed.output).toContain('export const value = 2;');
+  expect(transform).toHaveBeenCalledTimes(2);
+});
+
+test('production workers never reuse stale content when a nested embed changes mid-transform', async () => {
+  vi.stubEnv('NODE_ENV', 'production');
+  const fixture = createFixture('<embed src="./chapter.md"></embed>');
+  const embedded = path.join(fixture.dir, 'embedded.md');
+  fs.writeFileSync(
+    path.join(fixture.dir, 'chapter.md'),
+    '<embed src="./embedded.md#L1"></embed>',
+  );
+  fs.appendFileSync(
+    path.join(fixture.dir, 'loader-context.cjs'),
+    '\nexports.productionCacheSession = "production-build";',
+  );
+  const actual = await vi.importActual<typeof import('./transformer')>(
+    './transformer',
+  );
+  transform.mockImplementation(actual.default);
+  const options = {
+    mode: 'text' as const,
+    extraRemarkPlugins: [
+      () => () => {
+        // Runs after remarkEmbed has already parsed the previous contents.
+        fs.writeFileSync(embedded, 'Updated documentation\nSecond line');
+      },
+    ],
+  };
+
+  const first = await (await fixture.restart())(options);
+  const second = await (await fixture.restart())(options);
+  const cached = await (await fixture.restart())(options);
+
+  expect(first.output).toContain('Embedded documentation');
+  expect(second.output).toContain('Updated documentation');
+  expect(second.output).not.toContain('Second line');
+  expect(cached.output).toBe(second.output);
+  expect(cached.addedDependencies).toContain(embedded);
   expect(transform).toHaveBeenCalledTimes(2);
 });
 
