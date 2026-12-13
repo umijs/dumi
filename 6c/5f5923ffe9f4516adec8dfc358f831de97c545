@@ -1,0 +1,21 @@
+src/loaders/markdown/cache.test.ts
+  s_f8c8a83a00561a::t_ad2f392a843d80 3,946
+src/loaders/markdown/transformer/index.test.ts
+  s_f8c8a83a00561a::t_cf188b29838193 2,379-381
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c5f5923ffe9f4516adec8dfc358f831de97c545",
+  "prompts": {},
+  "sessions": {
+    "s_f8c8a83a00561a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26d29-dc49-7c90-988b-f5b20b735ebd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}
