@@ -1,0 +1,26 @@
+src/loaders/markdown/worker.fork.test.ts
+  s_4014d78c0d95b4::t_de561b22c3fc3e 20,126-129
+src/loaders/markdown/shareProductionTransform.ts
+  s_4014d78c0d95b4::t_ea71628c68b7d5 41-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "767bda9209af8b2a88a067e2cca1afb6745bd67c",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1f377edbd2df7f": 25,
+    "t_de561b22c3fc3e": 25,
+    "t_ea71628c68b7d5": 25
+  }
+}
