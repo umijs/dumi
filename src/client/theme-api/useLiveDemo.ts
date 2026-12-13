@@ -35,7 +35,7 @@ function evalCommonJS(
 
 export const useLiveDemo = (
   id: string,
-  opts?: { containerRef?: RefObject<HTMLElement>; iframe?: boolean },
+  opts?: { containerRef?: RefObject<HTMLElement | null>; iframe?: boolean },
 ) => {
   const demo = useDemo(id)!;
   const [loading, setLoading] = useState(false);

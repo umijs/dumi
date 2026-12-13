@@ -1,6 +1,7 @@
 import sdk, { type Project } from '@stackblitz/sdk';
 import { ApplyPluginsType, type IPreviewerProps } from 'dumi';
-import { genReactRenderCode, pluginManager } from './utils';
+import { genReactRenderCode } from './genReactRenderCode';
+import { pluginManager } from './utils';
 
 export const openStackBlitz = (data: IPreviewerProps) => {
   const isTSX = Boolean(data.asset.dependencies?.['index.tsx']);
@@ -29,7 +30,7 @@ export const openStackBlitz = (data: IPreviewerProps) => {
     }
   });
 
-  deps['react'] ??= 'latest';
+  deps.react ??= deps['react-dom'] ?? 'latest';
   deps['react-dom'] ??= deps.react;
 
   files['package.json'] = JSON.stringify(
@@ -44,7 +45,7 @@ export const openStackBlitz = (data: IPreviewerProps) => {
     2,
   );
 
-  files[entryFileName] = genReactRenderCode(deps.react);
+  files[entryFileName] = genReactRenderCode(deps['react-dom']);
 
   config.files = files;
 

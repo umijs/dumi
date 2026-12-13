@@ -1,6 +1,7 @@
 import { getParameters } from 'codesandbox-import-utils/lib/api/define';
 import { ApplyPluginsType, type IPreviewerProps } from 'dumi';
-import { genReactRenderCode, pluginManager } from './utils';
+import { genReactRenderCode } from './genReactRenderCode';
+import { pluginManager } from './utils';
 
 const CSB_API_ENDPOINT = 'https://codesandbox.io/api/v1/sandboxes/define';
 
@@ -35,7 +36,7 @@ function getCSBData(opts: IPreviewerProps) {
   });
 
   // add react、react-dom dependency
-  deps['react'] ??= 'latest';
+  deps.react ??= deps['react-dom'] ?? 'latest';
   deps['react-dom'] ??= deps.react;
 
   // append sandbox.config.json
@@ -75,7 +76,7 @@ function getCSBData(opts: IPreviewerProps) {
 
   // append entry file
   files[entryFileName] = {
-    content: genReactRenderCode(deps.react),
+    content: genReactRenderCode(deps['react-dom']),
     isBinary: false,
   };
 
