@@ -1,0 +1,36 @@
+src/assetParsers/block.ts
+  h_05d0a07afcde4c 37,208-216,218-219,239-252,400
+src/features/compile/utils.ts
+  h_05d0a07afcde4c 5-17
+src/features/compile/utoopackLoaders.test.ts
+  h_05d0a07afcde4c 302-320
+src/features/compile/utoopackLoaders.ts
+  h_05d0a07afcde4c 6-10,257,259
+src/features/meta.test.ts
+  h_05d0a07afcde4c 131-205
+src/features/meta.ts
+  h_05d0a07afcde4c 10,75-76,92
+src/features/tabs.ts
+  h_05d0a07afcde4c 5,35,78-82,154-169,171,180
+src/loaders/markdown/cache.test.ts
+  h_05d0a07afcde4c 895-947
+src/loaders/markdown/index.ts
+  h_05d0a07afcde4c 33,448-451,454-460,469,849-878
+src/loaders/markdown/transformer/index.test.ts
+  h_05d0a07afcde4c 335-403
+src/loaders/markdown/transformer/index.ts
+  h_05d0a07afcde4c 9,78,205,233-242
+src/loaders/markdown/transformer/rehypeDemo.ts
+  h_05d0a07afcde4c 53,399-405,419,495,512-523,626
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "04b960bfcfe820ac7f87145be31d5b0435fd2edd",
+  "prompts": {},
+  "humans": {
+    "h_05d0a07afcde4c": {
+      "author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}
