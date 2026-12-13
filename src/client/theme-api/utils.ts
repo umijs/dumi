@@ -1,3 +1,4 @@
+import semver from '@umijs/utils/compiled/semver';
 import { PluginManager, useAppData, useIntl, useSiteData } from 'dumi';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type {
@@ -47,6 +48,53 @@ export const useLocaleDocRoutes = () => {
 
   return localeDocRoutes;
 };
+
+export const genReactRenderCode = (version: string): string => {
+  const annotation = `/**
+ * This is an auto-generated demo by dumi
+ * if you think it is not working as expected,
+ * please report the issue at
+ * https://github.com/umijs/dumi/issues
+ */`;
+
+  const installed = semver.parse(version);
+  const useCreateRoot = installed
+    ? installed.major >= 18
+    : version === 'latest' ||
+      (semver.validRange(version) && semver.intersects(version, '>=18'));
+
+  if (useCreateRoot) {
+    return `${annotation}
+
+import React from 'react';
+import { createRoot } from "react-dom/client";
+import App from "./App";
+
+const rootElement = document.getElementById("root");
+if (rootElement) {
+  createRoot(rootElement).render(<App />);
+}`;
+  }
+  return `${annotation}
+
+import React from 'react';
+import ReactDOM from 'react-dom';
+import App from './App';
+
+ReactDOM.render(
+  <App />,
+  document.getElementById('root'),
+);`;
+};
+
+export function getReactSandbox(deps: Record<string, string>) {
+  const react = deps.react ?? deps['react-dom'] ?? 'latest';
+  const reactDOM = deps['react-dom'] ?? react;
+  return {
+    dependencies: { ...deps, react, 'react-dom': reactDOM },
+    entry: genReactRenderCode(reactDOM),
+  };
+}
 
 export const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;

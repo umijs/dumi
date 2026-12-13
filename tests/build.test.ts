@@ -19,6 +19,6 @@ test('build with webpack and React 19', () => {
   const expectedMarkup =
     process.platform === 'win32'
       ? /<div id="root">/
-      : /<button[^>]*>React 19\.[^<]+ counter: 0<\/button>/;
+      : /<button[^>]*>React 19\.\d+\.\d+ counter: 0<\/button>/;
   expect(html).toMatch(expectedMarkup);
 });

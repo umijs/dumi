@@ -1,7 +1,6 @@
 import sdk, { type Project } from '@stackblitz/sdk';
 import { ApplyPluginsType, type IPreviewerProps } from 'dumi';
-import { genReactRenderCode } from './genReactRenderCode';
-import { pluginManager } from './utils';
+import { getReactSandbox, pluginManager } from './utils';
 
 export const openStackBlitz = (data: IPreviewerProps) => {
   const isTSX = Boolean(data.asset.dependencies?.['index.tsx']);
@@ -30,14 +29,13 @@ export const openStackBlitz = (data: IPreviewerProps) => {
     }
   });
 
-  deps.react ??= deps['react-dom'] ?? 'latest';
-  deps['react-dom'] ??= deps.react;
+  const { dependencies, entry } = getReactSandbox(deps);
 
   files['package.json'] = JSON.stringify(
     {
       name: data.title,
       description: data.description || 'An auto-generated demo by dumi',
-      dependencies: deps,
+      dependencies,
       // add TypeScript dependency if required, must in devDeps to avoid csb compile error
       devDependencies: isTSX ? { typescript: '^4' } : {},
     },
@@ -45,7 +43,7 @@ export const openStackBlitz = (data: IPreviewerProps) => {
     2,
   );
 
-  files[entryFileName] = genReactRenderCode(deps['react-dom']);
+  files[entryFileName] = entry;
 
   config.files = files;
 
