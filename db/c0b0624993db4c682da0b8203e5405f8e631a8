@@ -1,0 +1,14 @@
+package.json
+  h_05d0a07afcde4c 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dbc0b0624993db4c682da0b8203e5405f8e631a8",
+  "prompts": {},
+  "humans": {
+    "h_05d0a07afcde4c": {
+      "author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}
