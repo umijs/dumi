@@ -50,6 +50,7 @@ type IRehypeDemoOptions = Pick<
   fileLocale?: string;
   useUtoopackDemoHMR?: boolean;
   collectSideEffectStyles?: boolean;
+  routeMetaOnly?: boolean;
 };
 
 function getDemoPropsFromNode(node: Element) {
@@ -395,11 +396,13 @@ export default function rehypeDemo(
                 localId,
                 vFile.data.frontmatter!.atomId,
               );
-              component = techStack.transformCode(codeValue, {
-                type: 'code-block',
-                fileAbsPath: parseOpts.fileAbsPath,
-                babelPlugins: opts.codeBlockBabelPlugins,
-              });
+              if (!opts.routeMetaOnly) {
+                component = techStack.transformCode(codeValue, {
+                  type: 'code-block',
+                  fileAbsPath: parseOpts.fileAbsPath,
+                  babelPlugins: opts.codeBlockBabelPlugins,
+                });
+              }
             }
 
             const propDemo: IDumiDemoProps['demo'] = { id: parseOpts.id };
@@ -413,6 +416,7 @@ export default function rehypeDemo(
               parseBlockAsset({
                 ...parseOpts,
                 cacheable: opts.useUtoopackDemoHMR,
+                routeMetaOnly: opts.routeMetaOnly,
                 collectSideEffectStyles: opts.collectSideEffectStyles,
               }).then(
                 async ({
@@ -488,6 +492,7 @@ export default function rehypeDemo(
                       // TODO: special id for inline demo
                       id: asset.id,
                       component,
+                      ...(opts.routeMetaOnly && { asset, resolveMap }),
                       renderOpts: {
                         rendererPath: runtimeOpts?.rendererPath,
                         preflightPath: runtimeOpts?.preflightPath,
@@ -503,6 +508,18 @@ export default function rehypeDemo(
                       techStackOpts,
                     )) || originalProps,
                   );
+
+                  // The TOC needs the final title and debug flag from custom
+                  // previewers. Only the rendered page needs description HTML.
+                  if (opts.routeMetaOnly) {
+                    return {
+                      id: asset.id,
+                      component,
+                      asset,
+                      resolveMap,
+                      renderOpts: {},
+                    };
+                  }
 
                   // md to string for asset metadata
                   // md to html for previewer props
@@ -606,6 +623,7 @@ export default function rehypeDemo(
     await Promise.all(deferrers).then((demos) => {
       // to make sure the order of demos is correct
       vFile.data.demos = demos;
+      if (opts.routeMetaOnly) return;
       const sharedPreviewerProps = opts.useUtoopackDemoHMR
         ? hoistSharedPreviewerProps(replaceNodes)
         : [];

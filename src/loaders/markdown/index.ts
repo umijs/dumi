@@ -30,6 +30,7 @@ interface IMdLoaderDefaultModeOptions
   ) => void;
   demoAssetsFile?: string;
   disableLiveDemo: boolean;
+  lazyDynamicImports?: boolean;
 }
 
 interface IMdLoaderDemosModeOptions
@@ -444,9 +445,19 @@ export const demos = {
 
 function renderDemoIndex(
   resourcePath: string,
-  opts: Pick<IMdLoaderDemoIndexModeOptions, 'cwd' | 'locales'>,
+  opts: Pick<
+    IMdLoaderDemoIndexModeOptions,
+    'cwd' | 'locales' | 'lazyDynamicImports'
+  >,
   demos: IMdTransformerResult['meta']['demos'],
 ) {
+  const comment = opts.lazyDynamicImports
+    ? ''
+    : `/* webpackChunkName: "${generateMetaChunkName(
+        resourcePath,
+        opts.cwd,
+        opts.locales.map(({ id }) => id),
+      )}" */`;
   return Mustache.render(
     `
 export const demoIndex = {
@@ -455,11 +466,7 @@ export const demoIndex = {
 };`,
     {
       ids: JSON.stringify(demos?.map((demo) => demo.id)),
-      getter: `() => import(/* webpackChunkName: "${generateMetaChunkName(
-        resourcePath,
-        opts.cwd,
-        opts.locales.map(({ id }) => id),
-      )}" */'${winPath(resourcePath)}?type=demo')`,
+      getter: `() => import(${comment}'${winPath(resourcePath)}?type=demo')`,
     },
   );
 }
@@ -844,6 +851,36 @@ export default function mdLoader(this: any, content: string) {
     this.cacheable(false);
   }
 
+  const depsMappingKey = cacheSession
+    ? `${cacheSession}:${this.resourcePath}`
+    : this.resourcePath;
+
+  // After this worker has rendered the page, HMR can share the full
+  // transform across queries instead of running the preview hooks twice.
+  // Custom block loaders and asset hooks can change demo metadata.
+  // Keep the full transform when any of those hooks are present.
+  if (
+    useUtoopackDemoHMR &&
+    opts.mode === 'frontmatter' &&
+    opts.lazyDynamicImports &&
+    !depsMapping[depsMappingKey] &&
+    opts.techStacks?.every(
+      (stack) =>
+        !stack.onBlockLoad && !stack.generateMetadata && !stack.generateSources,
+    )
+  ) {
+    // Partial results must never populate the full page or search caches.
+    transform(content, {
+      ...opts,
+      fileAbsPath: winPath(this.resourcePath),
+      useUtoopackDemoHMR,
+      routeMetaOnly: true,
+    })
+      .then((ret) => emit.call(this, opts, ret))
+      .then((output) => cb(null, output), cb);
+    return;
+  }
+
   const cache = getCache('md-loader');
   // Keep shared-worker keys compact: loader options include the entire route
   // table, and pending transforms retain several keys derived from this one.
@@ -866,9 +903,6 @@ export default function mdLoader(this: any, content: string) {
   // Share dependency paths between workers of one service. A new service must
   // re-run custom plugins and tech stacks, whose functions cannot be hashed here.
   const depsCacheKey = cacheSession ? `deps:${baseCacheKey}` : undefined;
-  const depsMappingKey = cacheSession
-    ? `${cacheSession}:${this.resourcePath}`
-    : this.resourcePath;
   const lookup = () => {
     const cachedDeps = depsCacheKey
       ? getMdLoaderCacheSync<MdLoaderCachedDeps | undefined>(

@@ -128,3 +128,78 @@ test('route metadata skips copying deprecated toc while preserving the source me
     metaExports.getRouteMetaById('document', { syncOnly: true }).tabs[0].meta,
   ).toEqual({ frontmatter: { title: 'Tab' }, toc: [], texts: [] });
 });
+
+test.each([
+  ['development', true, false],
+  ['development', false, true],
+  ['production', true, true],
+] as const)(
+  'search text import in %s with lazyDynamicImports=%s',
+  async (env, enabled, named) => {
+    const { default: meta } = await import('./meta');
+    let generate!: () => Promise<void>;
+    const writeTmpFile = vi.fn();
+    meta({
+      env,
+      cwd: '/docs',
+      config: { utoopack: { devServer: { lazyDynamicImports: enabled } } },
+      register: vi.fn(),
+      addRuntimePlugin: vi.fn(),
+      onGenerateFiles: (fn: typeof generate) => {
+        generate = fn;
+      },
+      ApplyPluginsType: { modify: 'modify' },
+      applyPlugins: () => [{ file: '/docs/a.md', id: 'a', index: 0 }],
+      writeTmpFile,
+    } as any);
+    await generate();
+    const [index] = writeTmpFile.mock.calls.find(
+      ([file]) => file.path === 'dumi/meta/index.ts',
+    )!;
+    const code = Mustache.render(template, index.context);
+    expect(code.includes('webpackChunkName')).toBe(named);
+    expect(code).toContain("'/docs/a.md?type=text'");
+  },
+);
+
+test.each([
+  ['development', true, true],
+  ['development', false, false],
+  ['production', true, false],
+] as const)(
+  'Markdown tab in %s with lazyDynamicImports=%s',
+  async (env, enabled, lazy) => {
+    const { default: tabs } = await import('./tabs');
+    const modifyConfig = vi.fn();
+    const modifyRoutes = vi.fn();
+    const onGenerateFiles = vi.fn();
+    const writeTmpFile = vi.fn();
+    tabs({
+      cwd: '/docs',
+      env,
+      config: { utoopack: { devServer: { lazyDynamicImports: enabled } } },
+      describe: vi.fn(),
+      register: vi.fn(),
+      applyPlugins: () => [{ key: 'extra', component: '/docs/plugin.tsx' }],
+      modifyConfig,
+      modifyRoutes,
+      onGenerateFiles,
+      writeTmpFile,
+    } as any);
+    await modifyConfig.mock.calls[0][0]({});
+    modifyRoutes.mock.calls[0][0]({
+      md: { id: 'md', file: '/docs/a.$tab-design.md' },
+      tsx: { id: 'tsx', file: '/docs/a.$tab-custom.tsx' },
+    });
+    onGenerateFiles.mock.calls[0][0]();
+    const code = writeTmpFile.mock.calls[0][0].content;
+    expect(
+      code.includes("lazyTab(() => import('/docs/a.$tab-design.md'))"),
+    ).toBe(lazy);
+    expect(
+      code.includes("import * as tab0 from '/docs/a.$tab-design.md'"),
+    ).toBe(!lazy);
+    expect(code).toContain("import * as tab1 from '/docs/a.$tab-custom.tsx'");
+    expect(code).toContain("import * as tab2 from '/docs/plugin.tsx'");
+  },
+);

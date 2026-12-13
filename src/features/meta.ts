@@ -7,6 +7,7 @@ import {
 import { winPath } from '@umijs/utils';
 import path from 'path';
 import type { IRoute } from 'umi';
+import { shouldDeferImports } from './compile/utils';
 import { isTabRouteFile } from './tabs/utils';
 
 export const TABS_META_PATH = 'dumi/meta/tabs.ts';
@@ -71,6 +72,8 @@ export default (api: IApi) => {
     const useUtoopackDemoHMR =
       api.env === 'development' && Boolean(api.config.utoopack);
 
+    const lazyImports = shouldDeferImports(api.env, api.config.utoopack);
+
     parsedMetaFiles.forEach((metaFile) => {
       metaFile.isMarkdown = metaFile.file.endsWith('.md');
       metaFile.loadDemoIndex = metaFile.isMarkdown && !useUtoopackDemoHMR;
@@ -86,7 +89,7 @@ export default (api: IApi) => {
         metaFiles: parsedMetaFiles,
         metaStructureHash: getContentHash(JSON.stringify(parsedMetaFiles)),
         chunkName: function chunkName(this) {
-          if (!('file' in this)) {
+          if (lazyImports || !('file' in this)) {
             return '';
           }
           return `/* webpackChunkName: "${generateMetaChunkName(

@@ -34,6 +34,7 @@ interface IParseBlockAssetOptions {
   resolver: typeof sync;
   techStack: IDumiTechStack;
   cacheable?: boolean;
+  routeMetaOnly?: boolean;
   collectSideEffectStyles?: boolean;
 }
 
@@ -204,8 +205,18 @@ function getSideEffectImports(code: string, ext: string) {
   return imports;
 }
 
+function localizeFrontmatter(
+  frontmatter: Record<string, any>,
+  locale?: string,
+) {
+  for (const key of ['description', 'title']) {
+    frontmatter[key] = frontmatter[`${key}.${locale}`] || frontmatter[key];
+  }
+}
+
 async function parseBlockAsset(opts: IParseBlockAssetOptions) {
-  const cacheKey = opts.cacheable ? getParseCacheKey(opts) : '';
+  const cacheKey =
+    opts.cacheable && !opts.routeMetaOnly ? getParseCacheKey(opts) : '';
   const cached = cacheKey ? getCachedBlockAsset(cacheKey) : undefined;
 
   if (cached) {
@@ -225,6 +236,20 @@ async function parseBlockAsset(opts: IParseBlockAssetOptions) {
     sideEffectStyles: [],
     frontmatter: null,
   };
+  if (opts.routeMetaOnly) {
+    const { frontmatter } = parseCodeFrontmatter(
+      opts.entryPointCode ?? fs.readFileSync(opts.fileAbsPath, 'utf8'),
+    );
+    if (frontmatter) {
+      localizeFrontmatter(frontmatter, opts.fileLocale);
+      result.frontmatter = frontmatter;
+    }
+    if (opts.entryPointCode === undefined) {
+      result.resolveMap[path.basename(opts.fileAbsPath)] = opts.fileAbsPath;
+    }
+    return result;
+  }
+
   const styleImports = new Map<string, boolean>();
   // demo dependency analysis and asset processing
   const {
@@ -372,12 +397,7 @@ async function parseBlockAsset(opts: IParseBlockAssetOptions) {
                   );
 
                   // support locale prefix for title & description
-                  ['description', 'title'].forEach((key) => {
-                    frontmatter[key] =
-                      frontmatter[`${key}.${opts.fileLocale}`] ||
-                      frontmatter[key];
-                  });
-
+                  localizeFrontmatter(frontmatter, opts.fileLocale);
                   result.frontmatter = frontmatter;
                 }
               }
