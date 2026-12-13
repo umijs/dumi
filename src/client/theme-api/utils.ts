@@ -1,3 +1,4 @@
+import semver from '@umijs/utils/compiled/semver';
 import { PluginManager, useAppData, useIntl, useSiteData } from 'dumi';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type {
@@ -48,11 +49,6 @@ export const useLocaleDocRoutes = () => {
   return localeDocRoutes;
 };
 
-/**
- * 在 react 18 中需要新的 render 方式，这个函数用来处理不同的 jsx 模式。
- * @param version react version
- * @returns code string
- */
 export const genReactRenderCode = (version: string): string => {
   const annotation = `/**
  * This is an auto-generated demo by dumi
@@ -61,7 +57,13 @@ export const genReactRenderCode = (version: string): string => {
  * https://github.com/umijs/dumi/issues
  */`;
 
-  if (version.startsWith('18.') || version === 'latest') {
+  const installed = semver.parse(version);
+  const useCreateRoot = installed
+    ? installed.major >= 18
+    : version === 'latest' ||
+      (semver.validRange(version) && semver.intersects(version, '>=18'));
+
+  if (useCreateRoot) {
     return `${annotation}
 
 import React from 'react';
@@ -69,9 +71,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 
 const rootElement = document.getElementById("root");
-const root = createRoot(rootElement);
-
-root.render(<App />);`;
+if (rootElement) {
+  createRoot(rootElement).render(<App />);
+}`;
   }
   return `${annotation}
 
@@ -84,6 +86,15 @@ ReactDOM.render(
   document.getElementById('root'),
 );`;
 };
+
+export function getReactSandbox(deps: Record<string, string>) {
+  const react = deps.react ?? deps['react-dom'] ?? 'latest';
+  const reactDOM = deps['react-dom'] ?? react;
+  return {
+    dependencies: { ...deps, react, 'react-dom': reactDOM },
+    entry: genReactRenderCode(reactDOM),
+  };
+}
 
 export const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;

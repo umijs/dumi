@@ -1,0 +1,12 @@
+{
+  "name": "@examples/react-19",
+  "private": true,
+  "scripts": {
+    "build": "node ../../bin/dumi.js build",
+    "dev": "node ../../bin/dumi.js dev"
+  },
+  "dependencies": {
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9"
+  }
+}

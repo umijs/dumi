@@ -276,7 +276,7 @@ export declare const useAtomAssets: () => {
 };
 export declare const useLiveDemo: (
   id: string,
-  opts?: { containerRef?: RefObject<HTMLElement>; iframe?: boolean },
+  opts?: { containerRef?: RefObject<HTMLElement | null>; iframe?: boolean },
 ) => {
   node: ReactNode;
   loading: boolean;

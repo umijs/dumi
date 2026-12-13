@@ -140,8 +140,8 @@ importers:
         specifier: ^5.38.0
         version: 5.38.1(react-dom@19.0.0-rc-fb9a90fa48-20240614)(react@19.0.0-rc-fb9a90fa48-20240614)
       react-copy-to-clipboard:
-        specifier: ^5.1.0
-        version: 5.1.0(react@19.0.0-rc-fb9a90fa48-20240614)
+        specifier: ^5.1.1
+        version: 5.1.1(react@19.0.0-rc-fb9a90fa48-20240614)
       react-error-boundary:
         specifier: ^4.0.10
         version: 4.0.10(react@19.0.0-rc-fb9a90fa48-20240614)
@@ -370,6 +370,15 @@ importers:
       typescript:
         specifier: ~4.7.4
         version: 4.7.4
+
+  examples/react-19:
+    dependencies:
+      react:
+        specifier: ^19.2.9
+        version: 19.2.9
+      react-dom:
+        specifier: ^19.2.9
+        version: 19.2.9(react@19.2.9)
 
   examples/vue:
     dependencies:
@@ -16624,10 +16633,10 @@ packages:
       react-dom: 19.0.0-rc-fb9a90fa48-20240614(react@19.0.0-rc-fb9a90fa48-20240614)
     dev: true
 
-  /react-copy-to-clipboard@5.1.0(react@19.0.0-rc-fb9a90fa48-20240614):
-    resolution: {integrity: sha512-k61RsNgAayIJNoy9yDsYzDe/yAZAzEbEgcz3DZMhF686LEyukcE1hzurxe85JandPUG+yTfGVFzuEw3xt8WP/A==}
+  /react-copy-to-clipboard@5.1.1(react@19.0.0-rc-fb9a90fa48-20240614):
+    resolution: {integrity: sha512-s+HrzLyJBxrpGTYXF15dTgMjAJpEPZT/Yp6NytAtZMRngejxt6Pt5WrfFxLAcsqUDU6sY1Jz6tyHwIicE1U2Xg==}
     peerDependencies:
-      react: ^15.3.0 || 16 || 17 || 18
+      react: '>=15.3.0'
     dependencies:
       copy-to-clipboard: 3.3.3
       prop-types: 15.8.1
@@ -16663,6 +16672,14 @@ packages:
     dependencies:
       react: 19.0.0-rc-fb9a90fa48-20240614
       scheduler: 0.25.0-rc-fb9a90fa48-20240614
+
+  /react-dom@19.2.9(react@19.2.9):
+    resolution: {integrity: sha512-YceU74W21fXEHszKBLj16MY0CmvpFKOs60iVrIyW/cCgOPsZJNaB6GVJEtIUqt6AG6EjzKLui5lPRrxAeS328Q==}
+    peerDependencies:
+      react: ^19.2.9
+    dependencies:
+      react: 19.2.9
+      scheduler: 0.27.0
 
   /react-error-boundary@4.0.10(react@19.0.0-rc-fb9a90fa48-20240614):
     resolution: {integrity: sha512-pvVKdi77j2OoPHo+p3rorgE43OjDWiqFkaqkJz8sJKK6uf/u8xtzuaVfj5qJ2JnDLIgF1De3zY5AJDijp+LVPA==}
@@ -16941,6 +16958,10 @@ packages:
 
   /react@19.0.0-rc-fb9a90fa48-20240614:
     resolution: {integrity: sha512-nvE3Gy+IOIfH/DXhkyxFVQSrITarFcQz4+shzC/McxQXEUSonpw2oDy/Wi9hdDtV3hlP12VYuDL95iiBREedNQ==}
+    engines: {node: '>=0.10.0'}
+
+  /react@19.2.9:
+    resolution: {integrity: sha512-RuLdAokXv3sRmZa2/N8QH0KmTBIgDKC+buRUikGqow31+mGSGidLCX2o4XFq8OV+xBFWfhM9DVgTq1PPHADH4w==}
     engines: {node: '>=0.10.0'}
 
   /reactcss@1.2.3(react@19.0.0-rc-fb9a90fa48-20240614):
@@ -17599,6 +17620,9 @@ packages:
 
   /scheduler@0.25.0-rc-fb9a90fa48-20240614:
     resolution: {integrity: sha512-HHqQ/SqbeiDfXXVKgNxTpbQTD4n7IUb4hZATvHjp03jr3TF7igehCyHdOjeYTrzIseLO93cTTfSb5f4qWcirMQ==}
+
+  /scheduler@0.27.0:
+    resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
 
   /schema-utils@3.3.0:
     resolution: {integrity: sha512-pN/yOAvcC+5rQ5nERGuwrjLlYvLTbCibnZ1I7B1LaiAz9BRBlE9GMgE/eqV30P7aJQUf7Ddimy/RsbYO/GrVGg==}
