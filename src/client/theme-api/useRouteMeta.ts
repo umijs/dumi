@@ -96,6 +96,34 @@ export function getCachedRouteMeta(
   return cache.get(cacheKey)!;
 }
 
+type AppData = ReturnType<typeof useAppData>;
+const serverMatches = new WeakMap<
+  AppData,
+  {
+    routes: AppData['clientRoutes'];
+    pathname: string;
+    route: IRoutesById[string] | undefined;
+  }
+>();
+
+// The server creates a new AppContext value for every root render, after route plugins run.
+export function matchServerRoute(app: AppData, pathname: string) {
+  const cached = serverMatches.get(app);
+  if (
+    cached &&
+    cached.routes === app.clientRoutes &&
+    cached.pathname === pathname
+  ) {
+    return cached.route;
+  }
+
+  const route = matchRoutes(app.clientRoutes, pathname)?.pop()?.route as
+    | IRoutesById[string]
+    | undefined;
+  serverMatches.set(app, { routes: app.clientRoutes, pathname, route });
+  return route;
+}
+
 /**
  * hook for get matched route
  * @internal internal use. Do not use in your production code.
@@ -103,13 +131,16 @@ export function getCachedRouteMeta(
 export const useMatchedRoute = () => {
   const { route } = useRouteData();
   const { pathname } = useLocation();
-  const { clientRoutes } = useAppData();
+  const app = useAppData();
+  const { clientRoutes } = app;
   const getter = useCallback(() => {
     let ret: IRoutesById[string];
 
     if (route.path === pathname && !('isLayout' in route)) {
       // use `useRouteData` result if matched, for performance
       ret = route as any;
+    } else if (typeof window === 'undefined') {
+      ret = matchServerRoute(app, pathname) as any;
     } else {
       // match manually for dynamic route & layout component
       const matched = matchRoutes(clientRoutes, pathname)?.pop();

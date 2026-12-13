@@ -22,7 +22,10 @@ export const patchRoutes = ({ routes }) => {
         delete routes[route.id];
       } else {
         // merge meta to route object
-        route.meta = deepmerge(route.meta, routeMeta);
+        // getRouteMetaById creates a fresh wrapper. Its real toc remains available
+        // through useRouteMeta; the legacy route getter below always returns [].
+        routeMeta.toc = [];
+        route.meta = deepmerge(route.meta ?? {}, routeMeta);
 
         wrapEmpty(route.meta, 'toc', []);
         wrapEmpty(route.meta, 'texts', []);

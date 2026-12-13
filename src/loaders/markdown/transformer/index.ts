@@ -125,7 +125,11 @@ async function applyUnifiedPlugin(opts: {
   opts.processor.use(fn, options);
 }
 
-export default async (raw: string, opts: IMdTransformerOptions) => {
+export default async (
+  raw: string,
+  opts: IMdTransformerOptions,
+  embedContents?: Map<string, string>,
+) => {
   let fileLocaleLessPath = opts.fileAbsPath;
   const { unified } = await import('unified');
   const { default: remarkParse } = await import('remark-parse');
@@ -158,7 +162,11 @@ export default async (raw: string, opts: IMdTransformerOptions) => {
 
   const processor = unified()
     .use(remarkParse)
-    .use(remarkEmbed, { fileAbsPath: opts.fileAbsPath, alias: opts.alias })
+    .use(remarkEmbed, {
+      fileAbsPath: opts.fileAbsPath,
+      alias: opts.alias,
+      embedContents,
+    })
     .use(remarkFrontmatter)
     .use(remarkMeta, {
       cwd: opts.cwd,

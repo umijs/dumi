@@ -8,6 +8,10 @@ import { generateMetaChunkName, getCache, getContentHash } from '@/utils';
 import { Mustache, lodash, winPath } from '@umijs/utils';
 import fs from 'fs';
 import path from 'path';
+import {
+  publishProductionEntry,
+  shareProductionTransform,
+} from './shareProductionTransform';
 import transform, {
   type IMdTransformerOptions,
   type IMdTransformerResult,
@@ -684,6 +688,7 @@ function emit(this: any, opts: IMdLoaderOptions, ret: IMdTransformerResult) {
 function getDepsCacheKey(
   deps: (typeof depsMapping)['0'] = [],
   cacheSession?: string,
+  embedContents?: Map<string, string>,
 ) {
   if (!cacheSession) {
     return JSON.stringify(
@@ -699,11 +704,15 @@ function getDepsCacheKey(
   );
 
   try {
-    return JSON.stringify(
-      files.map(
-        (file) => `${file}:${getContentHash(fs.readFileSync(file, 'utf-8'))}`,
-      ),
-    );
+    const keys = [];
+    for (const file of files) {
+      const content = fs.readFileSync(file, 'utf-8');
+      if (embedContents?.has(file) && embedContents.get(file) !== content) {
+        return undefined;
+      }
+      keys.push(`${file}:${getContentHash(content)}`);
+    }
+    return JSON.stringify(keys);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
@@ -721,6 +730,7 @@ const loaderContextHashes = new WeakMap<NodeJS.Module, string>();
 export default function mdLoader(this: any, content: string) {
   let opts: IMdLoaderOptions = this.getOptions();
   let cacheSession: string | undefined;
+  let productionSession: string | undefined;
   const loaderContextPath: string | undefined = (opts as any)[
     UTOOPACK_LOADER_CTX_KEY
   ];
@@ -729,7 +739,7 @@ export default function mdLoader(this: any, content: string) {
 
   if (loaderContextPath) {
     const contextModuleId =
-      useUtoopackDemoHMR && process.env.DUMI_CACHE !== 'none'
+      process.env.DUMI_CACHE !== 'none'
         ? require.resolve(loaderContextPath)
         : undefined;
     const cachedContextModule = contextModuleId
@@ -750,8 +760,12 @@ export default function mdLoader(this: any, content: string) {
       extraRehypePlugins?: IMdLoaderOptions['extraRehypePlugins'];
       demoAssetsFile?: string;
       cacheSession?: string;
+      productionCacheSession?: string;
     };
-    if (contextModuleId && ctx.cacheSession) {
+    if (
+      contextModuleId &&
+      (ctx.productionCacheSession || (useUtoopackDemoHMR && ctx.cacheSession))
+    ) {
       // Workers can outlive a service. Check the generated context itself so a
       // cached Node module cannot hide its next service session. Hash content
       // rather than relying on timestamp precision or generated code syntax.
@@ -780,10 +794,15 @@ export default function mdLoader(this: any, content: string) {
       const contextModule = require.cache[contextModuleId];
       if (contextModule) loaderContextHashes.set(contextModule, contextHash);
     }
-    cacheSession =
-      useUtoopackDemoHMR && process.env.DUMI_CACHE !== 'none'
-        ? ctx.cacheSession
+    productionSession =
+      process.env.DUMI_CACHE !== 'none'
+        ? ctx.productionCacheSession
         : undefined;
+    cacheSession =
+      productionSession ??
+      (useUtoopackDemoHMR && process.env.DUMI_CACHE !== 'none'
+        ? ctx.cacheSession
+        : undefined);
     if (!opts.techStacks?.length) {
       (opts as any).techStacks = ctx.techStacks;
     }
@@ -817,7 +836,7 @@ export default function mdLoader(this: any, content: string) {
   // disable cache for avoid assets metadata lost
   // because the onResolveDemos and onResolveAtomMeta hook does not be fired when cache hit
   if (
-    process.env.NODE_ENV === 'production' &&
+    (productionSession || process.env.NODE_ENV === 'production') &&
     ['onResolveDemos', 'onResolveAtomMeta', 'demoAssetsFile'].some(
       (k) => k in opts,
     )
@@ -830,9 +849,12 @@ export default function mdLoader(this: any, content: string) {
   // table, and pending transforms retain several keys derived from this one.
   // Hash every option on each load so in-place route changes still invalidate.
   // Preserve the existing key format outside the shared-worker cache.
-  let optionsCacheKey = JSON.stringify(
-    lodash.omit(opts, ['mode', 'builtins', 'onResolveDemos']),
-  );
+  const transformOptions = lodash.omit(opts, [
+    'mode',
+    'builtins',
+    'onResolveDemos',
+  ]) as Omit<IMdLoaderOptions, 'mode' | 'builtins' | 'onResolveDemos'>;
+  let optionsCacheKey = JSON.stringify(transformOptions);
   if (cacheSession) optionsCacheKey = getContentHash(optionsCacheKey, 32);
   const baseCacheKey = [
     MD_LOADER_CACHE_VERSION,
@@ -847,93 +869,100 @@ export default function mdLoader(this: any, content: string) {
   const depsMappingKey = cacheSession
     ? `${cacheSession}:${this.resourcePath}`
     : this.resourcePath;
-  const cachedDeps = depsCacheKey
-    ? getMdLoaderCacheSync<MdLoaderCachedDeps | undefined>(
-        cache,
-        depsCacheKey,
-        undefined,
-      )
-    : undefined;
-  const deps =
-    cachedDeps &&
-    cachedDeps.cacheSession === cacheSession &&
-    Array.isArray(cachedDeps.deps) &&
-    cachedDeps.deps.every((file) => typeof file === 'string')
-      ? cachedDeps.deps
-      : depsMapping[depsMappingKey];
-  const depsKey = getDepsCacheKey(deps, cacheSession);
-  // format: {baseCacheKey:{deps:contenthash}[]}
-  const cacheKey = [baseCacheKey, depsKey].join(':');
-  const cacheRet =
-    depsKey === undefined
-      ? ''
-      : getMdLoaderCacheSync<MdLoaderCachedResult | ''>(cache, cacheKey, '');
-  // An older service can finish after this one and overwrite the shared result
-  // file. Validate its owner before trusting the current service's path index.
-  const matchesSession =
-    !cacheSession ||
-    !deps?.length ||
-    (cacheRet && cacheRet.__dumiCacheSession === cacheSession);
-  const deferrerKey = cacheSession ? `${cacheSession}:${cacheKey}` : cacheKey;
-
-  if (cacheRet && matchesSession) {
-    // file cache
-    cb(null, emit.call(this, opts, cacheRet));
-    return;
-  } else if (deferrerKey in deferrer) {
-    // deferrer cache
-    deferrer[deferrerKey]
-      .then((res) => {
-        cb(null, emit.call(this, opts, res));
-      })
-      .catch(cb);
+  const lookup = () => {
+    const cachedDeps = depsCacheKey
+      ? getMdLoaderCacheSync<MdLoaderCachedDeps | undefined>(
+          cache,
+          depsCacheKey,
+          undefined,
+        )
+      : undefined;
+    const deps =
+      cachedDeps &&
+      cachedDeps.cacheSession === cacheSession &&
+      Array.isArray(cachedDeps.deps) &&
+      cachedDeps.deps.every((file) => typeof file === 'string')
+        ? cachedDeps.deps
+        : depsMapping[depsMappingKey];
+    const depsKey = getDepsCacheKey(deps, cacheSession);
+    // format: {baseCacheKey:{deps:contenthash}[]}
+    const cacheKey = [baseCacheKey, depsKey].join(':');
+    const cacheRet =
+      depsKey === undefined
+        ? ''
+        : getMdLoaderCacheSync<MdLoaderCachedResult | ''>(cache, cacheKey, '');
+    // An older service can finish after this one and overwrite the shared result
+    // file. Validate its owner before trusting the current service's path index.
+    const matchesSession =
+      !cacheSession ||
+      !deps?.length ||
+      (cacheRet && cacheRet.__dumiCacheSession === cacheSession);
+    return {
+      cacheKey,
+      result: cacheRet && matchesSession ? cacheRet : undefined,
+    };
+  };
+  const first = lookup();
+  if (first.result) {
+    cb(null, emit.call(this, opts, first.result));
     return;
   }
-
-  // share deferrer for same cache key
-  deferrer[deferrerKey] = transform(content, {
-    ...(lodash.omit(opts, ['mode', 'builtins', 'onResolveDemos']) as Omit<
-      IMdLoaderOptions,
-      'mode' | 'builtins' | 'onResolveDemos'
-    >),
-    fileAbsPath: winPath(this.resourcePath),
-    useUtoopackDemoHMR,
-    collectSideEffectStyles: Boolean(loaderContextPath),
-  });
-
-  deferrer[deferrerKey]
-    .then((ret) => {
-      // update deps mapping
-      depsMapping[depsMappingKey] = ret.meta.embeds!.concat(
-        getDemoSourceFiles(ret.meta.demos),
+  const deferrerKey = cacheSession
+    ? `${cacheSession}:${first.cacheKey}`
+    : first.cacheKey;
+  const compute = async () => {
+    const embedContents = productionSession
+      ? new Map<string, string>()
+      : undefined;
+    const ret = await transform(
+      content,
+      {
+        ...transformOptions,
+        fileAbsPath: winPath(this.resourcePath),
+        useUtoopackDemoHMR,
+        collectSideEffectStyles: Boolean(loaderContextPath),
+      },
+      embedContents,
+    );
+    // A plugin can change an embed after parsing or register its own dependency.
+    // Share only when the bytes used by the transform match the cache key.
+    const embeds = ret.meta.embeds!;
+    if (embedContents && embeds.some((file) => !embedContents.has(file))) {
+      return ret;
+    }
+    const deps = embeds.concat(getDemoSourceFiles(ret.meta.demos));
+    depsMapping[depsMappingKey] = deps;
+    const finalDepsKey = getDepsCacheKey(deps, cacheSession, embedContents);
+    if (finalDepsKey !== undefined) {
+      const publish = productionSession
+        ? (key: string, value: unknown) =>
+            publishProductionEntry(cache, key, value)
+        : (key: string, value: unknown) => cache.setSync(key, value);
+      publish(
+        [baseCacheKey, finalDepsKey].join(':'),
+        cacheSession && deps.length
+          ? { ...ret, __dumiCacheSession: cacheSession }
+          : ret,
       );
-
-      // re-generate cache key with latest embeds & source data
-      const finalDepsKey = getDepsCacheKey(
-        depsMapping[depsMappingKey],
-        cacheSession,
-      );
-
-      // save cache with final cache key
-      if (finalDepsKey !== undefined) {
-        cache.setSync(
-          [baseCacheKey, finalDepsKey].join(':'),
-          cacheSession && depsMapping[depsMappingKey].length
-            ? { ...ret, __dumiCacheSession: cacheSession }
-            : ret,
-        );
-        if (depsCacheKey)
-          cache.setSync(depsCacheKey, {
-            cacheSession,
-            deps: depsMapping[depsMappingKey],
-          });
-      }
-      cb(null, emit.call(this, opts, ret));
+      if (depsCacheKey) publish(depsCacheKey, { cacheSession, deps });
+    }
+    return ret;
+  };
+  if (!(deferrerKey in deferrer)) {
+    const task = productionSession
+      ? shareProductionTransform(
+          `${cache.path(
+            `inflight:${productionSession}:${baseCacheKey}`,
+          )}.pending`,
+          () => lookup().result,
+          compute,
+        )
+      : compute();
+    deferrer[deferrerKey] = task.finally(() => {
       delete deferrer[deferrerKey];
-    })
-    .catch((err) => {
-      // A failed transform must not retain its key or poison later retries.
-      delete deferrer[deferrerKey];
-      cb(err);
     });
+  }
+  deferrer[deferrerKey]
+    .then((ret) => emit.call(this, opts, ret))
+    .then((output) => cb(null, output), cb);
 }

@@ -37,13 +37,13 @@ afterEach(() => {
   });
 });
 
-function createFixture() {
+function createFixture(markdown = '# Documentation') {
   const dir = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'dumi-md-loader-cache-')),
   );
   fixtureDirs.push(dir);
   const files = {
-    'index.md': '# Documentation',
+    'index.md': markdown,
     'demo.tsx': "import './nested'; export default () => null;",
     'demo.md': 'Demo description',
     'nested.ts': 'export const value = 1;',
@@ -55,13 +55,15 @@ function createFixture() {
     fs.writeFileSync(path.join(dir, filename), contents);
   });
   const dependencies = ['demo.tsx', 'demo.md', 'nested.ts', 'embedded.md'];
-  transform.mockImplementation(async () => {
+  transform.mockImplementation(async (_raw, _opts, embedContents) => {
     const title = dependencies
       .map((file) => {
         const filePath = path.join(dir, file);
-        return fs.existsSync(filePath)
+        const content = fs.existsSync(filePath)
           ? fs.readFileSync(filePath, 'utf-8')
           : `Missing ${file}`;
+        if (file === 'embedded.md') embedContents?.set(filePath, content);
+        return content;
       })
       .join('\n');
 
@@ -188,6 +190,89 @@ test('markdown workers in one service reuse disk cache across modes', async () =
   expect(demoIndex.addedDependencies).not.toContain(
     path.join(fixture.dir, 'demo.tsx'),
   );
+});
+
+test('SSR and client workers share the transform and still emit each query and asset', async () => {
+  const fixture = createFixture();
+  const context = path.join(fixture.dir, 'loader-context.cjs');
+  fs.appendFileSync(
+    context,
+    '\nexports.productionCacheSession = "production-build";',
+  );
+  const ssr = await fixture.restart();
+  const client = await fixture.restart();
+  const demoAssetsFile = path.join(fixture.dir, 'assets.jsonl');
+  const onResolveDemos = vi.fn();
+  const onResolveAtomMeta = vi.fn();
+  const options = {
+    mode: 'markdown' as const,
+    demoAssetsFile,
+    onResolveDemos,
+    onResolveAtomMeta,
+  };
+  const [first, second] = await Promise.all([ssr(options), client(options)]);
+  expect(transform).toHaveBeenCalledTimes(1);
+  expect(first.output).toBe(second.output);
+  expect(first.cacheable).toHaveBeenCalledWith(false);
+  expect(second.cacheable).toHaveBeenCalledWith(false);
+  expect(
+    fs.readFileSync(demoAssetsFile, 'utf8').trim().split('\n'),
+  ).toHaveLength(2);
+  expect(onResolveDemos).toHaveBeenCalledTimes(2);
+  expect(onResolveAtomMeta).toHaveBeenCalledTimes(2);
+  const frontmatter = await client({ ...options, mode: 'frontmatter' });
+  expect(transform).toHaveBeenCalledTimes(1);
+  expect(frontmatter.output).not.toBe(first.output);
+  expect(frontmatter.addedDependencies).toContain(
+    path.join(fixture.dir, 'demo.tsx'),
+  );
+  fs.writeFileSync(
+    path.join(fixture.dir, 'nested.ts'),
+    'export const value = 2;',
+  );
+  const changed = await (
+    await fixture.restart()
+  )({ ...options, mode: 'frontmatter' });
+  expect(changed.output).toContain('export const value = 2;');
+  expect(transform).toHaveBeenCalledTimes(2);
+});
+
+test('production workers never reuse stale content when a nested embed changes mid-transform', async () => {
+  vi.stubEnv('NODE_ENV', 'production');
+  const fixture = createFixture('<embed src="./chapter.md"></embed>');
+  const embedded = path.join(fixture.dir, 'embedded.md');
+  fs.writeFileSync(
+    path.join(fixture.dir, 'chapter.md'),
+    '<embed src="./embedded.md#L1"></embed>',
+  );
+  fs.appendFileSync(
+    path.join(fixture.dir, 'loader-context.cjs'),
+    '\nexports.productionCacheSession = "production-build";',
+  );
+  const actual = await vi.importActual<typeof import('./transformer')>(
+    './transformer',
+  );
+  transform.mockImplementation(actual.default);
+  const options = {
+    mode: 'text' as const,
+    extraRemarkPlugins: [
+      () => () => {
+        // Runs after remarkEmbed has already parsed the previous contents.
+        fs.writeFileSync(embedded, 'Updated documentation\nSecond line');
+      },
+    ],
+  };
+
+  const first = await (await fixture.restart())(options);
+  const second = await (await fixture.restart())(options);
+  const cached = await (await fixture.restart())(options);
+
+  expect(first.output).toContain('Embedded documentation');
+  expect(second.output).toContain('Updated documentation');
+  expect(second.output).not.toContain('Second line');
+  expect(cached.output).toBe(second.output);
+  expect(cached.addedDependencies).toContain(embedded);
+  expect(transform).toHaveBeenCalledTimes(2);
 });
 
 test('shared-worker cache keys stay compact as the route table grows', async () => {
@@ -774,4 +859,76 @@ test('disabling dumi cache preserves master errors for missing dependencies', as
   await expect(load()).rejects.toMatchObject({ code: 'ENOENT' });
   expect(transform).toHaveBeenCalledTimes(1);
   expect(fs.existsSync(path.join(fixture.dir, 'cache'))).toBe(false);
+});
+
+test('a failed production writer releases its claim and a dead writer cannot block a retry', async () => {
+  const { shareProductionTransform } = await import(
+    './shareProductionTransform'
+  );
+  const fixture = createFixture();
+  const claim = path.join(fixture.dir, 'claim');
+  const failure = new Error('plugin failed');
+  await expect(
+    shareProductionTransform(
+      claim,
+      () => undefined,
+      async () => {
+        throw failure;
+      },
+    ),
+  ).rejects.toBe(failure);
+  expect(fs.existsSync(claim)).toBe(false);
+
+  // Simulate a crashed worker's claim and expiry of the bounded wait.
+  fs.mkdirSync(claim);
+  const originalNow = Date.now();
+  const clock = vi
+    .spyOn(Date, 'now')
+    .mockReturnValueOnce(originalNow)
+    .mockReturnValue(originalNow + 3001);
+  try {
+    await expect(
+      shareProductionTransform(
+        claim,
+        () => undefined,
+        async () => 'ok',
+      ),
+    ).resolves.toBe('ok');
+    expect(fs.existsSync(claim)).toBe(true);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test('production entries publish atomically and clean up a failed write', async () => {
+  const { publishProductionEntry } = await import('./shareProductionTransform');
+  const fixture = createFixture();
+  await fixture.restart();
+  const { getCache } = await import('@/utils');
+  const cache = getCache('md-loader');
+  const key = 'production-entry';
+  const previous = { title: 'previous' };
+  const updated = { title: 'updated' };
+  cache.setSync(key, previous);
+  const rename = fs.renameSync;
+  const publish = vi.spyOn(fs, 'renameSync').mockImplementation((from, to) => {
+    expect(cache.getSync(key)).toEqual(previous);
+    expect(JSON.parse(fs.readFileSync(from, 'utf8')).value).toEqual(updated);
+    rename(from, to);
+  });
+
+  publishProductionEntry(cache, key, updated);
+
+  expect(publish).toHaveBeenCalledTimes(1);
+  expect(cache.getSync(key)).toEqual(updated);
+  expect(fs.readdirSync(path.dirname(cache.path(key)))).toHaveLength(1);
+
+  const failure = new Error('publish failed');
+  publish.mockImplementationOnce(() => {
+    throw failure;
+  });
+
+  expect(() => publishProductionEntry(cache, key, previous)).toThrow(failure);
+  expect(cache.getSync(key)).toEqual(updated);
+  expect(fs.readdirSync(path.dirname(cache.path(key)))).toHaveLength(1);
 });
