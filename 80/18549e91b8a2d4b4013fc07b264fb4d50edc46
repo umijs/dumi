@@ -1,0 +1,47 @@
+src/features/antdStylePrerender.ts
+  s_c5b2410357842e::t_3b208d4d74fa81 1-82
+src/features/exportStatic.test.ts
+  s_c5b2410357842e::t_7e954ba2085329 15-17,28-31,44-46,48-49,51,56-64,94-97
+  s_c5b2410357842e::t_9a0252f1b2cea7 1,3-14,26-27,32-43,52-55,65-93,98-139
+  s_c5b2410357842e::t_9d630bc33bafda 2,18-25
+  s_c5b2410357842e::t_88d8e8cbb32303 47,50
+  s_c5b2410357842e::t_d058190eabcded 140-142
+src/loaders/markdown/transformer/rehypeDemo.ts
+  s_c5b2410357842e::t_b229027da559a3 478-479,481-484
+src/features/exportStatic.ts
+  s_c5b2410357842e::t_dccbbb3368e4c5 59-60,65-66,69-77
+  s_c5b2410357842e::t_f9de899212bea6 61-64,67-68
+src/loaders/markdown/transformer/index.test.ts
+  s_c5b2410357842e::t_ab448221af002d 82-102
+  s_c5b2410357842e::t_1adbcb1a284a52 103-105
+docs/config/index.md
+  s_c5b2410357842e::t_640ed9a91d24d7 234-249
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8018549e91b8a2d4b4013fc07b264fb4d50edc46",
+  "prompts": {},
+  "sessions": {
+    "s_c5b2410357842e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25a28-63fb-7ca1-9d72-5330f279f9e1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3b208d4d74fa81": 12,
+    "t_640ed9a91d24d7": 12,
+    "t_7e954ba2085329": 12,
+    "t_88d8e8cbb32303": 12,
+    "t_9a0252f1b2cea7": 12,
+    "t_9d630bc33bafda": 12,
+    "t_ab448221af002d": 12,
+    "t_b229027da559a3": 12,
+    "t_dccbbb3368e4c5": 12,
+    "t_f9de899212bea6": 12
+  }
+}
