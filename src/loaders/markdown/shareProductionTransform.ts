@@ -1,7 +1,6 @@
 import { randomUUID } from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { setTimeout as delay } from 'timers/promises';
 
 // file-system-cache writes directly to the destination. A reader from another
 // target may open that file while it is being written, or an older service may
@@ -39,7 +38,9 @@ export async function shareProductionTransform<T>(
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
     }
-    await delay(pause);
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, pause);
+    });
     // Do not repeatedly parse a large transform or hash its dependencies while
     // its producer still owns the claim. A crashed worker must never block a build.
     if (!fs.existsSync(claim)) {

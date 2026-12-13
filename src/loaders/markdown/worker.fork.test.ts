@@ -17,7 +17,7 @@ test('production worker processes share one atomically published transform', asy
     const fs = require('fs');
     const path = require('path');
     const Module = require('module');
-    const { setTimeout: delay } = require('timers/promises');
+    const delay = require('util').promisify(setTimeout);
     const { transformSync } = require(${JSON.stringify(esbuildPath)});
     const helper = new Module(${JSON.stringify(helperPath)});
     helper._compile(transformSync(
@@ -123,6 +123,10 @@ test('cold Markdown workers keep the TS context hook without loading server util
       const load = Module._load;
       const serverUtilities = [];
       Module._load = function(request, ...args) {
+        // The shared loader also runs without Utoopack on Node 14.
+        if (request === 'timers/promises' || request === 'node:timers/promises') {
+          throw new Error('timers/promises is unavailable on Node 14');
+        }
         if (request === 'umi/plugin-utils' || request === '@umijs/server' ||
             request === '@umijs/bundler-utils/compiled/express') {
           serverUtilities.push(request);
