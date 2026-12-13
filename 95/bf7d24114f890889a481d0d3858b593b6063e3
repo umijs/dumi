@@ -1,0 +1,86 @@
+src/features/compile/index.ts
+  s_4014d78c0d95b4::t_e213516ae42b37 137-138,156
+src/templates/meta/runtime.ts.tpl
+  s_4014d78c0d95b4::t_277f3d0429c05d 25-28
+src/features/compile/index.test.ts
+  s_4014d78c0d95b4::t_1fc48519dd1717 103-106
+  s_4014d78c0d95b4::t_7b41d36db4bab3 108-109
+src/loaders/markdown/cache.test.ts
+  s_4014d78c0d95b4::t_1fc48519dd1717 195-204,213-220,223-239,867
+  s_4014d78c0d95b4::t_6c04a4d0fd988c 205-212,221-222
+  s_4014d78c0d95b4::t_83c32b5ef930bc 868,901-903,905-934
+  s_4014d78c0d95b4::t_40f910b398bc79 904
+  s_4014d78c0d95b4::t_605a0dd6a6fe28 863-866,869-900
+  h_05d0a07afcde4c 935-987
+src/loaders/markdown/worker.fork.test.ts
+  s_4014d78c0d95b4::t_6086dc32770ac5 9-19,21-27,31-63,67-73
+  s_4014d78c0d95b4::t_d0399e0c11b27c 28-30,64-66
+  s_4014d78c0d95b4::t_de561b22c3fc3e 20,126-129
+src/client/theme-api/useRouteMeta.ts
+  s_4014d78c0d95b4::t_277f3d0429c05d 99-112,115-126,134-135,142-143
+  s_4014d78c0d95b4::t_8bc80ef9c558b1 113-114
+src/features/meta.test.ts
+  s_4014d78c0d95b4::t_83c32b5ef930bc 1-2,5,63-65,75-79,84-93,98-123
+  s_4014d78c0d95b4::t_40f910b398bc79 66-74,80-83,94-97,124-129
+  s_4014d78c0d95b4::t_5016cd9dbbf371 130
+  h_05d0a07afcde4c 131-205
+src/loaders/markdown/index.ts
+  s_4014d78c0d95b4::t_1fc48519dd1717 11-14,971-975,981
+  s_4014d78c0d95b4::t_e213516ae42b37 740,749,770,772-775,804-807,809-810,812,846,889-891,894,906-941,944-947,968,970,976-979,982-987,991-995,998-1001
+  s_4014d78c0d95b4::t_d78431d82277c7 892-893,988-990
+  h_05d0a07afcde4c 33,448-451,454-460,469,854-883
+src/loaders/markdown/shareProductionTransform.ts
+  s_4014d78c0d95b4::t_e213516ae42b37 2-3,4,25-40,44-59
+  s_4014d78c0d95b4::t_1fc48519dd1717 1,5-24
+  s_4014d78c0d95b4::t_ea71628c68b7d5 41-43
+src/features/compile/utoopackLoaders.ts
+  s_4014d78c0d95b4::t_e213516ae42b37 209
+  s_4014d78c0d95b4::t_dade18c5d272a1 230-232
+  h_05d0a07afcde4c 6-10,257,259
+src/client/theme-api/useRouteMeta.test.ts
+  s_4014d78c0d95b4::t_277f3d0429c05d 5,10,16,20-39
+  s_4014d78c0d95b4::t_83c32b5ef930bc 41-53
+  s_4014d78c0d95b4::t_992e0f0ea5176c 40
+src/assetParsers/block.ts
+  h_05d0a07afcde4c 37,208-216,218-219,239-252,400
+src/features/compile/utils.ts
+  h_05d0a07afcde4c 5-17
+src/features/compile/utoopackLoaders.test.ts
+  h_05d0a07afcde4c 302-320
+src/features/meta.ts
+  h_05d0a07afcde4c 10,75-76,92
+src/features/tabs.ts
+  h_05d0a07afcde4c 5,35,78-82,154-169,171,180
+src/loaders/markdown/transformer/index.test.ts
+  h_05d0a07afcde4c 335-403
+src/loaders/markdown/transformer/index.ts
+  h_05d0a07afcde4c 9,78,213,241-250
+src/loaders/markdown/transformer/rehypeDemo.ts
+  h_05d0a07afcde4c 53,399-405,419,495,512-523,626
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "95bf7d24114f890889a481d0d3858b593b6063e3",
+  "prompts": {},
+  "humans": {
+    "h_05d0a07afcde4c": {
+      "author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "qoder/smodel"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1fc48519dd1717": 2,
+    "t_277f3d0429c05d": 2,
+    "t_e213516ae42b37": 2
+  }
+}
