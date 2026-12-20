@@ -8,6 +8,8 @@
     top: 0;
     position: sticky;
     background-color: fadeout(@c-site-bg, 10%);
+    /* autoprefixer: ignore next */
+    -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
 
     @{dark-selector} & {
@@ -17,6 +19,8 @@
     // to avoid backdrop filter conflict with navbar overlay
     &[data-mobile-active] {
       background-color: @c-site-bg;
+      /* autoprefixer: ignore next */
+      -webkit-backdrop-filter: none;
       backdrop-filter: none;
 
       @{dark-selector} & {
@@ -73,6 +77,8 @@
       display: block;
       background-color: fadeout(@c-site-bg, 40%);
       border-top: 1px solid @c-border-light;
+      /* autoprefixer: ignore next */
+      -webkit-backdrop-filter: blur(30px);
       backdrop-filter: blur(30px);
       box-sizing: border-box;
       transition: all 0.2s;
