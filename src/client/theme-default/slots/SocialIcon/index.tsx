@@ -37,6 +37,7 @@ const SocialIcon: FC<SocialIconProps> = (props: SocialIconProps) => {
   const { icon, link } = props;
 
   const intl = useIntl();
+  const label = intl.formatMessage({ id: `header.social.${icon}` });
 
   const preset = useMemo(
     () => ({ Icon: presetIconMap[icon], link }),
@@ -46,15 +47,14 @@ const SocialIcon: FC<SocialIconProps> = (props: SocialIconProps) => {
   return (
     <a
       className="dumi-default-icon"
-      data-dumi-tooltip={intl.formatMessage({
-        id: `header.social.${icon}`,
-      })}
+      aria-label={label}
+      data-dumi-tooltip={label}
       data-dumi-tooltip-bottom
       target="_blank"
       href={preset.link}
       rel="noreferrer"
     >
-      <preset.Icon title={icon} />
+      <preset.Icon aria-hidden="true" />
     </a>
   );
 };
