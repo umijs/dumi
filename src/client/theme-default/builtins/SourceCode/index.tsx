@@ -84,9 +84,11 @@ const SourceCode: FC<ISourceCodeProps> = (props) => {
     themeConfig.codeHighlight?.[
       color ?? (themeConfig.prefersColor?.default === 'dark' ? 'dark' : 'light')
     ];
-  const highlightTheme = highlightThemeName
-    ? HIGHLIGHT_THEMES[highlightThemeName]
-    : undefined;
+  const highlightTheme =
+    highlightThemeName &&
+    Object.prototype.hasOwnProperty.call(HIGHLIGHT_THEMES, highlightThemeName)
+      ? HIGHLIGHT_THEMES[highlightThemeName]
+      : undefined;
 
   useEffect(() => {
     if (
@@ -118,7 +120,11 @@ const SourceCode: FC<ISourceCodeProps> = (props) => {
       theme={highlightTheme}
     >
       {({ className, style, tokens, getLineProps, getTokenProps }) => (
-        <pre className={className} style={style}>
+        <pre
+          className={className}
+          style={style}
+          data-highlight-theme={highlightTheme && highlightThemeName}
+        >
           {tokens.map((line, i) => (
             <div
               key={String(i)}

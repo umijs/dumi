@@ -20,6 +20,8 @@
 .@{prefix}-source-code {
   @bg-color: tint(@c-site-bg, 50%);
 
+  --dumi-highlight-line-bg: shade(@bg-color, 5%);
+
   position: relative;
   background-color: @bg-color;
   border-bottom-left-radius: 4px;
@@ -58,6 +60,19 @@
     direction: ltr;
     background: transparent;
 
+    &[data-highlight-theme] {
+      // Tint the selected theme's background, regardless of the site mode.
+      --dumi-highlight-line-bg: rgba(128, 128, 128, 18%);
+
+      // Tokens without an inline style should inherit the theme's plain text.
+      .token {
+        color: inherit;
+        font-style: inherit;
+        font-weight: inherit;
+        opacity: 1;
+      }
+    }
+
     // remove shadow from coy theme
     &::before,
     &::after {
@@ -68,7 +83,7 @@
     & > .highlighted {
       position: relative;
       width: calc(100% + 24px);
-      background-color: shade(@bg-color, 5%);
+      background-color: var(--dumi-highlight-line-bg);
 
       .line-cell {
         position: relative;
@@ -80,7 +95,7 @@
           right: -24px;
           bottom: 0;
           width: 24px;
-          background-color: shade(@bg-color, 5%);
+          background-color: var(--dumi-highlight-line-bg);
         }
       }
 
@@ -91,7 +106,7 @@
         left: -24px;
         bottom: 0;
         width: 24px;
-        background-color: shade(@bg-color, 5%);
+        background-color: var(--dumi-highlight-line-bg);
       }
     }
 
@@ -166,7 +181,6 @@
     font-size: 12px;
     font-weight: 500;
     user-select: none;
-    user-select: none;
     color: @c-text-note;
     transition: color 0.4s, opacity 0.4s;
   }
@@ -179,24 +193,12 @@
   @{dark-selector} & {
     @bg-color: shade(@c-site-bg-dark, 50%);
 
+    --dumi-highlight-line-bg: tint(@bg-color, 10%);
+
     background-color: @bg-color;
 
     &-copy {
       background-color: fadeout(@bg-color, 80%);
-    }
-
-    & > pre.prism-code > .highlighted {
-      background-color: tint(@bg-color, 10%);
-
-      &::after {
-        background-color: tint(@bg-color, 10%);
-      }
-
-      .line-cell {
-        &::after {
-          background-color: tint(@bg-color, 10%);
-        }
-      }
     }
   }
 }
