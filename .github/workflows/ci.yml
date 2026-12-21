@@ -75,7 +75,8 @@ jobs:
           key: ${{ runner.os }}-cargo-store-node${{ matrix.node-version }}-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Install dependencies
-        run: pnpm i
+        # Standalone pnpm can use an older embedded Node to filter native dependencies.
+        run: pnpm i --config.node-version="$(node -p 'process.versions.node')"
 
       - name: Lint code
         run: pnpm lint:es
