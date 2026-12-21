@@ -44,10 +44,29 @@ const HIGHLIGHT_THEMES: Record<string, PrismTheme> = {
   nightOwl,
   nightOwlLight,
   oceanicNext,
-  okaidia,
+  // React cannot set the !important suffix in prism-react-renderer 1.3.5.
+  okaidia: {
+    ...okaidia,
+    styles: [
+      ...okaidia.styles,
+      { types: ['attr-name'], style: { color: '#a6e22e' } },
+    ],
+  },
   palenight,
   shadesOfPurple,
-  synthwave84,
+  // In 1.3.5 the gradient is in backgroundColor and the operator hex lacks #.
+  synthwave84: {
+    plain: {
+      color: synthwave84.plain.color,
+      textShadow: synthwave84.plain.textShadow,
+      backgroundColor: '#2a2139',
+      backgroundImage: synthwave84.plain.backgroundColor,
+    },
+    styles: [
+      ...synthwave84.styles,
+      { types: ['operator'], style: { color: '#ffffffee' } },
+    ],
+  },
   ultramin,
   vsDark,
   vsLight,
@@ -84,9 +103,11 @@ const SourceCode: FC<ISourceCodeProps> = (props) => {
     themeConfig.codeHighlight?.[
       color ?? (themeConfig.prefersColor?.default === 'dark' ? 'dark' : 'light')
     ];
-  const highlightTheme = highlightThemeName
-    ? HIGHLIGHT_THEMES[highlightThemeName]
-    : undefined;
+  const highlightTheme =
+    highlightThemeName &&
+    Object.prototype.hasOwnProperty.call(HIGHLIGHT_THEMES, highlightThemeName)
+      ? HIGHLIGHT_THEMES[highlightThemeName]
+      : undefined;
 
   useEffect(() => {
     if (
@@ -117,8 +138,12 @@ const SourceCode: FC<ISourceCodeProps> = (props) => {
       language={SIMILAR_DSL[lang] || lang}
       theme={highlightTheme}
     >
-      {({ className, style, tokens, getLineProps, getTokenProps }) => (
-        <pre className={className} style={style}>
+      {({ className, style, tokens, getTokenProps }) => (
+        <pre
+          className={className}
+          style={style}
+          data-highlight-theme={highlightTheme && highlightThemeName}
+        >
           {tokens.map((line, i) => (
             <div
               key={String(i)}
@@ -130,11 +155,8 @@ const SourceCode: FC<ISourceCodeProps> = (props) => {
               {themeConfig.showLineNum && (
                 <span className="token-line-num">{i + 1}</span>
               )}
+              {/* Inherit text styles from pre so the background is only painted once. */}
               <div
-                {...getLineProps({
-                  line,
-                  key: i,
-                })}
                 className={classNames({
                   'line-cell': themeConfig.showLineNum,
                 })}
