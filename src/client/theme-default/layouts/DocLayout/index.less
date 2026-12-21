@@ -55,6 +55,8 @@ body {
     height: @height;
     border-top: 1px solid @c-border-light;
     background-color: fadeout(@c-site-bg, 10%);
+    /* autoprefixer: ignore next */
+    -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
 
     @{dark-selector} & {
