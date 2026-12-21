@@ -1,4 +1,5 @@
 @import (reference) '../../styles/variables.less';
+@import (reference) '../../styles/utils.less';
 
 @{dark-selector} {
   color-scheme: dark;
@@ -30,7 +31,7 @@ body {
       top: 0;
       right: 0;
       left: 0;
-      bottom: 0;
+      bottom: 0; // stylelint-disable-line declaration-block-no-redundant-longhand-properties -- keep support for Safari without inset
       background-color: rgba(0, 0, 0, 50%);
       transition: all 0.1s;
     }
@@ -55,9 +56,7 @@ body {
     height: @height;
     border-top: 1px solid @c-border-light;
     background-color: fadeout(@c-site-bg, 10%);
-    /* autoprefixer: ignore next */
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    .backdrop-filter(blur(6px));
 
     @{dark-selector} & {
       border-top-color: @c-border-less-dark;

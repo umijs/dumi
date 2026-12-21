@@ -1,3 +1,13 @@
+// Separate the fallback so CSS optimizers keep it alongside the standard rule.
+.backdrop-filter(@value) {
+  backdrop-filter: @value;
+
+  @supports not (backdrop-filter: blur(0)) {
+    /* autoprefixer: ignore next */
+    -webkit-backdrop-filter: @value; // stylelint-disable-line property-no-vendor-prefix
+  }
+}
+
 [data-dumi-tooltip] {
   position: relative;
 
