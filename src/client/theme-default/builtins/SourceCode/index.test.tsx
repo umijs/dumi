@@ -27,7 +27,9 @@ function renderCode(
   });
   mocks.usePrefersColor.mockReturnValue([color]);
   return renderToStaticMarkup(
-    <SourceCode lang="javascript">const answer = 42;</SourceCode>,
+    <SourceCode lang="jsx" highlightLines={[1]}>
+      {'const field = <input id="example" />;'}
+    </SourceCode>,
   );
 }
 
@@ -52,6 +54,18 @@ describe('SourceCode highlight theme', () => {
     expect(html).not.toContain('data-highlight-theme');
     expect(html).not.toContain('background-color');
     expect(renderCode({ light: 'github' }, 'dark')).toBe(html);
+  });
+
+  test('applies the synthwave84 gradient once behind highlighted lines', () => {
+    const html = renderCode({ dark: 'synthwave84' });
+    expect(html.match(/background-image:linear-gradient/g)).toHaveLength(1);
+    expect(html).toContain('color:#ffffffee');
+  });
+
+  test('renders the okaidia attribute color as a valid inline style', () => {
+    const html = renderCode({ dark: 'okaidia' });
+    expect(html).toContain('color:#a6e22e');
+    expect(html).not.toContain('!important');
   });
 
   test.each(['missing', 'constructor', '__proto__'])(
