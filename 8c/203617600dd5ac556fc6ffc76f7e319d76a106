@@ -1,0 +1,22 @@
+.github/workflows/ci.yml
+  s_7064ad436fa0aa::t_62badd974a6928 78-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "8c203617600dd5ac556fc6ffc76f7e319d76a106",
+  "prompts": {},
+  "sessions": {
+    "s_7064ad436fa0aa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2977e-403d-7e13-98ea-f70c5de99ac2",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_62badd974a6928": 2
+  }
+}
