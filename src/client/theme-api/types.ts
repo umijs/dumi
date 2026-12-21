@@ -214,6 +214,16 @@ export interface IThemeConfig {
   sidebar?: Record<string, ISidebarGroup[]>;
   footer?: string | false;
   showLineNum?: boolean;
+  codeHighlight?: {
+    /**
+     * theme name of light mode, all themes of prism-react-renderer are supported
+     */
+    light?: string;
+    /**
+     * theme name of dark mode, all themes of prism-react-renderer are supported
+     */
+    dark?: string;
+  };
   prefersColor: {
     default: 'light' | 'dark' | 'auto';
     switch: boolean;

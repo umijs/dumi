@@ -1,8 +1,26 @@
 import { ReactComponent as IconCheck } from '@ant-design/icons-svg/inline-svg/outlined/check.svg';
 import { ReactComponent as IconCopy } from '@ant-design/icons-svg/inline-svg/outlined/copy.svg';
 import classNames from 'classnames';
-import { useSiteData } from 'dumi';
-import Highlight, { defaultProps, type Language } from 'prism-react-renderer';
+import { usePrefersColor, useSiteData } from 'dumi';
+import Highlight, {
+  defaultProps,
+  type Language,
+  type PrismTheme,
+} from 'prism-react-renderer';
+import dracula from 'prism-react-renderer/themes/dracula';
+import duotoneDark from 'prism-react-renderer/themes/duotoneDark';
+import duotoneLight from 'prism-react-renderer/themes/duotoneLight';
+import github from 'prism-react-renderer/themes/github';
+import nightOwl from 'prism-react-renderer/themes/nightOwl';
+import nightOwlLight from 'prism-react-renderer/themes/nightOwlLight';
+import oceanicNext from 'prism-react-renderer/themes/oceanicNext';
+import okaidia from 'prism-react-renderer/themes/okaidia';
+import palenight from 'prism-react-renderer/themes/palenight';
+import shadesOfPurple from 'prism-react-renderer/themes/shadesOfPurple';
+import synthwave84 from 'prism-react-renderer/themes/synthwave84';
+import ultramin from 'prism-react-renderer/themes/ultramin';
+import vsDark from 'prism-react-renderer/themes/vsDark';
+import vsLight from 'prism-react-renderer/themes/vsLight';
 import 'prism-themes/themes/prism-one-light.css';
 import React, {
   useEffect,
@@ -13,6 +31,27 @@ import React, {
 } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import './index.less';
+
+/**
+ * all built-in themes of prism-react-renderer
+ * @see https://github.com/FormidableLabs/prism-react-renderer#theming
+ */
+const HIGHLIGHT_THEMES: Record<string, PrismTheme> = {
+  dracula,
+  duotoneDark,
+  duotoneLight,
+  github,
+  nightOwl,
+  nightOwlLight,
+  oceanicNext,
+  okaidia,
+  palenight,
+  shadesOfPurple,
+  synthwave84,
+  ultramin,
+  vsDark,
+  vsLight,
+};
 
 /**
  * define DSL which can be highlighted as similar language
@@ -38,6 +77,30 @@ const SourceCode: FC<ISourceCodeProps> = (props) => {
   const [isCopied, setIsCopied] = useState(false);
   const [text, setText] = useState(children);
   const { themeConfig } = useSiteData();
+  const [color] = usePrefersColor();
+  // fallback to the default color mode while rendering on the server side,
+  // because the real color mode is only available on the client side
+  const highlightThemeName =
+    themeConfig.codeHighlight?.[
+      color ?? (themeConfig.prefersColor?.default === 'dark' ? 'dark' : 'light')
+    ];
+  const highlightTheme = highlightThemeName
+    ? HIGHLIGHT_THEMES[highlightThemeName]
+    : undefined;
+
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      highlightThemeName &&
+      !highlightTheme
+    ) {
+      console.warn(
+        `[dumi] code highlight theme "${highlightThemeName}" is not found, available themes: ${Object.keys(
+          HIGHLIGHT_THEMES,
+        ).join(', ')}`,
+      );
+    }
+  }, [highlightThemeName, highlightTheme]);
 
   useEffect(() => {
     const isShell = /shellscript|shell|bash|sh|zsh/.test(lang);
@@ -52,7 +115,7 @@ const SourceCode: FC<ISourceCodeProps> = (props) => {
       {...defaultProps}
       code={props.textarea ? children : children.trim()}
       language={SIMILAR_DSL[lang] || lang}
-      theme={undefined}
+      theme={highlightTheme}
     >
       {({ className, style, tokens, getLineProps, getTokenProps }) => (
         <pre className={className} style={style}>

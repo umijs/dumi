@@ -118,6 +118,24 @@ dumi 内置了一套完善的默认主题，默认主题的呈现效果与 dumi 
 
 是否在代码块中展示行号，配置为 `true` 时会展示代码行号。
 
+### codeHighlight <Badge>2.4.58+</Badge>
+
+- 类型：`{ light?: string; dark?: string }`
+- 默认值：`undefined`
+
+配置代码块的高亮主题，支持 [prism-react-renderer](https://github.com/FormidableLabs/prism-react-renderer#theming) 内置的全部主题：`dracula`、`duotoneDark`、`duotoneLight`、`github`、`nightOwl`、`nightOwlLight`、`oceanicNext`、`okaidia`、`palenight`、`shadesOfPurple`、`synthwave84`、`ultramin`、`vsDark`、`vsLight`。
+
+`light` 用于亮色模式，`dark` 用于暗色模式；不配置时使用默认主题内置的代码高亮样式，配置后主题的配色和背景色会完整生效。
+
+```ts
+{
+  codeHighlight: {
+    light: 'github',
+    dark: 'nightOwl',
+  },
+}
+```
+
 <h3>
 nprogress
 <span style="display: none">-</span>
