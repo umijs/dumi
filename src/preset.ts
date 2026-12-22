@@ -1,7 +1,9 @@
 import type { IApi } from '@/types';
+import { syncDumiDevServerCompressEnv } from './service/env';
 
 export default (api: IApi) => {
   api.describe({ key: 'dumi-preset' });
+  syncDumiDevServerCompressEnv();
 
   return {
     plugins: [
