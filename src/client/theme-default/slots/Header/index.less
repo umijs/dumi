@@ -35,7 +35,7 @@
     height: @s-header-height;
     box-sizing: border-box;
 
-    @media @mobile {
+    @media @{mobile} {
       height: @s-header-height-m;
     }
   }
@@ -53,7 +53,7 @@
       display: flex;
       align-items: center;
 
-      @media @mobile {
+      @media @{mobile} {
         margin: 8px 16px;
         padding-top: 24px;
         justify-content: center;
@@ -65,7 +65,7 @@
       }
     }
 
-    @media @mobile {
+    @media @{mobile} {
       position: fixed;
       top: @s-header-height-m;
       left: 0;
@@ -101,7 +101,7 @@
     transform: translateY(-50%);
     display: none;
 
-    @media @mobile {
+    @media @{mobile} {
       display: block;
     }
 
