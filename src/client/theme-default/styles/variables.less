@@ -37,3 +37,10 @@
 @mobile: ~'only screen and (max-width: 767px)';
 @tablet: ~'only screen and (min-width: 768px) and (max-width: 1024px)';
 @desktop: ~'only screen and (min-width: 1025px)';
+
+// Mixin lookups work in Less 4.1 and avoid bare variable warnings in Less 4.7+.
+.dumi-media() {
+  @mobile-query: @mobile;
+  @tablet-query: @tablet;
+  @desktop-query: @desktop;
+}

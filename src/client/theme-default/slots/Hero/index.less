@@ -9,7 +9,7 @@
   text-align: center;
   box-sizing: border-box;
 
-  @media @{mobile} {
+  @media .dumi-media[@mobile-query] {
     margin-top: -@s-header-height-m - 20;
     padding-top: 160px;
     height: 660px;
@@ -26,7 +26,7 @@
     top: 0;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: 0; // stylelint-disable-line declaration-block-no-redundant-longhand-properties -- keep support for Safari without inset
     opacity: 0.8;
     pointer-events: none;
     background: no-repeat center/cover;
@@ -47,7 +47,7 @@
       color: @c-text-secondary-dark;
     }
 
-    @media @{mobile} {
+    @media .dumi-media[@mobile-query] {
       font-size: 16px;
     }
   }
@@ -68,7 +68,7 @@
       box-sizing: border-box;
       transition: opacity 0.2s;
 
-      @media @{mobile} {
+      @media .dumi-media[@mobile-query] {
         font-size: 16px;
         height: 42px;
         line-height: 40px;
