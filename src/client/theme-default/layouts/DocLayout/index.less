@@ -23,7 +23,7 @@ body {
     background-color: @c-site-bg-dark;
   }
 
-  @media @mobile {
+  @media @{mobile} {
     &::before {
       content: '';
       position: fixed;
@@ -63,7 +63,7 @@ body {
       background-color: fadein(@c-site-bg-dark, 10%);
     }
 
-    @media @mobile {
+    @media @{mobile} {
       display: flex;
     }
 
@@ -113,7 +113,7 @@ body {
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
 
-      @media @mobile {
+      @media @{mobile} {
         display: none;
       }
 

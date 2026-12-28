@@ -30,7 +30,7 @@
   &[data-site-banner] + .@{prefix}-hero {
     margin-top: -@s-header-height - @s-site-header-banner-height - 20;
 
-    @media @mobile {
+    @media @{mobile} {
       margin-top: -@s-header-height-m - @s-site-header-banner-height-m - 20;
     }
   }
@@ -70,7 +70,7 @@
       display: inline;
     }
 
-    @media @mobile {
+    @media @{mobile} {
       flex-direction: column;
       gap: 2px;
       min-height: @s-site-header-banner-height-m;
@@ -93,7 +93,7 @@
     height: @s-header-height;
     box-sizing: border-box;
 
-    @media @mobile {
+    @media @{mobile} {
       height: @s-header-height-m;
     }
   }
@@ -111,7 +111,7 @@
       display: flex;
       align-items: center;
 
-      @media @mobile {
+      @media @{mobile} {
         margin: 8px 16px;
         padding-top: 24px;
         justify-content: center;
@@ -123,7 +123,7 @@
       }
     }
 
-    @media @mobile {
+    @media @{mobile} {
       position: fixed;
       top: @s-header-height-m + @s-site-header-banner-height-m;
       left: 0;
@@ -159,7 +159,7 @@
     transform: translateY(-50%);
     display: none;
 
-    @media @mobile {
+    @media @{mobile} {
       display: block;
     }
 

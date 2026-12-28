@@ -173,7 +173,7 @@
       padding-bottom: @s-content-padding;
     }
 
-    @media @mobile {
+    @media @{mobile} {
       max-width: initial;
       margin: 0 -24px;
       padding: 24px 24px 0;
@@ -194,7 +194,7 @@
   .@{prefix}-doc-layout-mobile-bar + main > & {
     min-height: calc(100vh - @s-header-height);
 
-    @media @mobile {
+    @media @{mobile} {
       min-height: calc(100vh - @s-header-height-m - 40px);
     }
   }
@@ -202,7 +202,7 @@
   &[data-no-sidebar][data-no-footer] {
     margin-bottom: @s-content-padding;
 
-    @media @mobile {
+    @media @{mobile} {
       margin-bottom: 24px;
     }
   }
