@@ -104,11 +104,13 @@ body {
     }
 
     > .@{prefix}-doc-layout-toc-wrapper {
+      @toc-top: @s-header-height + 30px;
+
       position: sticky;
-      top: @s-header-height + 30px;
+      top: @toc-top;
       width: @s-sidebar-width;
       margin-inline-start: 24px;
-      max-height: 80vh;
+      max-height: ~'min(80vh, 100vh - @{toc-top})';
       overflow: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
