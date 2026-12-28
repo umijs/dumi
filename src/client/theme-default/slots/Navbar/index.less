@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
 
-  @media @{mobile} {
+  @media .dumi-media[@mobile-query] {
     display: block;
     padding-top: 24px;
   }
@@ -23,7 +23,7 @@
       color: @c-text-secondary-dark;
     }
 
-    @media @{mobile} {
+    @media .dumi-media[@mobile-query] {
       padding: 12px 0;
     }
 
@@ -78,13 +78,13 @@
         }
       }
 
-      @media @{mobile} {
+      @media .dumi-media[@mobile-query] {
         &[data-collapsed] > svg {
           transform: rotate(180deg);
         }
       }
 
-      @media @{desktop} {
+      @media .dumi-media[@desktop-query] {
         margin-left: 4px;
         margin-right: 0;
         pointer-events: none;
@@ -129,7 +129,7 @@
           text-align: left;
           white-space: nowrap;
 
-          @media @{mobile} {
+          @media .dumi-media[@mobile-query] {
             display: inline;
           }
 
@@ -147,7 +147,7 @@
         }
       }
 
-      @media @{mobile} {
+      @media .dumi-media[@mobile-query] {
         position: static;
         background: transparent;
         box-shadow: none;
@@ -169,7 +169,7 @@
       transform: translateY(-6px) scale(0.98);
       transition-delay: 0.1s;
 
-      @media @{mobile} {
+      @media .dumi-media[@mobile-query] {
         visibility: visible;
         opacity: 1;
         transform: none;
@@ -179,7 +179,7 @@
     &:not(:last-child) {
       margin-inline-end: 48px;
 
-      @media @{mobile} {
+      @media .dumi-media[@mobile-query] {
         margin-inline-end: 0;
       }
     }

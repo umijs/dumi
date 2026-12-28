@@ -3,7 +3,7 @@
 .@{prefix}-search-bar {
   position: relative;
 
-  @media @{mobile} {
+  @media .dumi-media[@mobile-query] {
     // TODO: support search for mobile devices
     display: none;
   }
@@ -88,7 +88,7 @@
       border-color: @c-border-dark;
     }
 
-    @media @{mobile} {
+    @media .dumi-media[@mobile-query] {
       display: none;
     }
   }
