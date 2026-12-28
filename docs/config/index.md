@@ -26,10 +26,23 @@ export default defineConfig({
 
 #### docDirs
 
-- 类型：`string[]`
+- 类型：`(string | { dir: string; type?: string })[]`
 - 默认值：`['docs']`
 
-配置 Markdown 文档的解析目录，路径下的 Markdown 文档会根据目录结构解析为路由。
+`docDirs` 可以指定多个 Markdown 文档目录。默认情况下，dumi 根据文件在各自目录下的相对路径生成路由，目录名不会出现在 URL 中。
+
+如果多个目录中有同名文档，可以用 `type` 区分路由。dumi 会将 `type` 转为复数，作为该目录下所有文档的路由前缀。
+
+```ts
+// .dumirc.ts
+export default {
+  resolve: {
+    docDirs: ['docs', { dir: 'manuals', type: 'guide' }],
+  },
+};
+```
+
+例如，`docs/start.md` 对应 `/start`，`manuals/start.md` 对应 `/guides/start`。
 
 #### atomDirs
 
