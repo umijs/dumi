@@ -1,0 +1,63 @@
+.dumi/theme/builtins/WhoAreUsing/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 32,56,66
+suites/theme-mobile/src/slots/Device/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 12
+src/client/theme-default/slots/SearchBar/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 6,91
+suites/theme-mobile/src/builtins/Previewer/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 4
+src/client/theme-default/slots/ContentTabs/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 16,26,60
+src/client/theme-default/slots/Header/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 38,56,68,104
+src/client/theme-default/slots/Features/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 17,30,44,71,86
+src/client/theme-default/slots/Sidebar/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 15
+src/client/theme-default/slots/HeroTitle/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 28
+src/client/theme-default/slots/Footer/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 17
+src/client/theme-default/styles/variables.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 40-46
+suites/theme-mobile/src/styles/variables.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 7-11
+src/client/theme-default/slots/Navbar/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 10,26,81,87,132,150,172,182
+src/client/theme-default/slots/Hero/index.less
+  s_f77f1b69c0453b::t_c7d71e0a0a332a 29
+  s_f77f1b69c0453b::t_152a2f7849e9b9 12,50,71
+.dumi/theme/slots/Header/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 33,73,96,114,126,162
+src/client/theme-default/layouts/DocLayout/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 26,66,116
+src/client/theme-default/slots/Content/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 176,197,205
+src/client/theme-default/slots/Logo/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 16,28
+src/client/theme-default/slots/ContentFooter/index.less
+  s_f77f1b69c0453b::t_152a2f7849e9b9 36,92
+tests/theme-media.test.ts
+  s_f77f1b69c0453b::t_74170647ad09e1 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "2cf2171da5cee3e6a207296e82759b733038859c",
+  "prompts": {},
+  "sessions": {
+    "s_f77f1b69c0453b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba9d-9ac7-7d70-83b9-b944916eaa1e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_152a2f7849e9b9": 7,
+    "t_74170647ad09e1": 7,
+    "t_c7d71e0a0a332a": 7
+  }
+}
