@@ -3,6 +3,7 @@ import { join } from 'path';
 import { Service } from 'umi';
 import { winPath } from 'umi/plugin-utils';
 import { DEFAULT_CONFIG_FILES, FRAMEWORK_NAME } from './constants';
+import { syncDumiDevServerCompressEnv } from './env';
 
 function winJoin(...args: string[]) {
   return winPath(join(...args));
@@ -17,6 +18,8 @@ export class DumiService extends Service {
   }
 
   async getPaths() {
+    // Runs right after Umi loads `.env` / `.env.local` and before dev server startup.
+    syncDumiDevServerCompressEnv();
     const { cwd } = this;
     const tmp = this.env === Env.development ? `tmp` : `tmp-${this.env}`;
     const absFWPath = winJoin(cwd, `.${FRAMEWORK_NAME}`);
