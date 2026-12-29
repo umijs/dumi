@@ -1,0 +1,25 @@
+src/client/theme-default/layouts/DocLayout/index.less
+  s_0925d4eee432dc::t_0dac3050e46f5b 107
+tests/theme-media.test.ts
+  s_0925d4eee432dc::t_6980fa968ea49f 25-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "9bb304107767a582c35a0b0a3e498d408c11f20b",
+  "prompts": {},
+  "sessions": {
+    "s_0925d4eee432dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c110-7b4f-75c3-8ea9-526dd380483b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <zoomdong@U-0K627Y2C-2335.local>"
+    }
+  },
+  "trace_turns": {
+    "t_0dac3050e46f5b": 3,
+    "t_6980fa968ea49f": 3
+  }
+}
