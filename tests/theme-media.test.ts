@@ -22,3 +22,16 @@ test('theme media queries respect breakpoint overrides with the bundled Less com
   );
   expect(css).toContain('@media only screen and (min-width: 961px)');
 });
+
+test('the table of contents preserves mixed units in the header offset', async () => {
+  const { css } = await less.render('@import "layouts/DocLayout/index.less";', {
+    paths: [path.join(__dirname, '../src/client/theme-default')],
+    modifyVars: {
+      'dark-selector': `~'[data-prefers-color="dark"]'`,
+      's-header-height': '4rem',
+    },
+  });
+
+  expect(css).toContain('top: calc(4rem + 30px);');
+  expect(css).toContain('max-height: min(80vh, 100vh - calc(4rem + 30px));');
+});
