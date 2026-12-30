@@ -1,12 +1,5 @@
 import { Scrollspy as ScrollSpy } from '@makotot/ghostui';
-import {
-  history,
-  Link,
-  useLocation,
-  useRouteMeta,
-  useSiteData,
-  useTabMeta,
-} from 'dumi';
+import { Link, useLocation, useRouteMeta, useSiteData, useTabMeta } from 'dumi';
 import React, {
   useEffect,
   useRef,
@@ -14,6 +7,7 @@ import React, {
   type FC,
   type RefObject,
 } from 'react';
+import { scrollToHeading } from '../../scrollToHeading';
 import './index.less';
 
 const Toc: FC = () => {
@@ -77,9 +71,18 @@ const Toc: FC = () => {
                   <li key={item.id} data-depth={item.depth}>
                     <Link
                       to={link}
-                      onClickCapture={() => {
-                        if (decodeURIComponent(hash).slice(1) === item.id) {
-                          history.replace(`${pathname}${search}`);
+                      onClick={(event) => {
+                        // Revisit the same heading without navigating away first.
+                        if (
+                          event.button === 0 &&
+                          !event.ctrlKey &&
+                          !event.metaKey &&
+                          !event.shiftKey &&
+                          !event.altKey &&
+                          decodeURIComponent(hash).slice(1) === item.id
+                        ) {
+                          event.preventDefault();
+                          scrollToHeading(item.id);
                         }
                       }}
                       title={item.title}
