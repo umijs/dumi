@@ -50,6 +50,13 @@ dumi 内置了一套完善的默认主题，默认主题的呈现效果与 dumi 
 
 配置为 `false` 时不展示 LOGO。
 
+### logoLink
+
+- 类型：`string | false`
+- 默认值：当前语言的首页路径
+
+设置导航栏 LOGO 和站点名称的跳转地址。例如，将 `themeConfig.logoLink` 设为 `'/guide'` 可以跳转到站内的指南页，也可以填写完整的外部网址。设为 `false` 时保留 LOGO 和站点名称，点击后不再跳转。
+
 ### name
 
 - 类型：`string`

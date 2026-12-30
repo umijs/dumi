@@ -210,6 +210,7 @@ export type NavWithMode<T extends IUserNavValue> = {
 export interface IThemeConfig {
   name?: string;
   logo?: string | false;
+  logoLink?: string | false;
   nav?: IUserNavValue | NavWithMode<IUserNavValue>;
   sidebar?: Record<string, ISidebarGroup[]>;
   footer?: string | false;
