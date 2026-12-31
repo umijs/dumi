@@ -1,6 +1,6 @@
 import semver from '@umijs/utils/compiled/semver';
 import { PluginManager, useAppData, useIntl, useSiteData } from 'dumi';
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type {
   AgnosticComponentModule,
   IDemoData,
@@ -107,8 +107,10 @@ export const useRouteDataComparer = <
 >() => {
   const locale = useLocale();
 
-  return useCallback((a: T, b: T) => {
-    return (
+  return useMemo(() => {
+    const collator = new Intl.Collator(locale.id, { numeric: true });
+
+    return (a: T, b: T) =>
       // smaller before larger for all
       ('order' in a && 'order' in b ? a.order! - b.order! : 0) ||
       // shallower before deeper for sidebar item
@@ -119,10 +121,9 @@ export const useRouteDataComparer = <
       ('path' in a && 'path' in b
         ? a.path!.split('/').length - b.path!.split('/').length
         : 0) ||
-      // fallback to compare title (put non-title item at the end)
-      (a.title ? a.title.localeCompare(b.title || '', locale.id) : -1)
-    );
-  }, []);
+      // Keep the untitled default group before named groups.
+      collator.compare(a.title || '', b.title || '');
+  }, [locale.id]);
 };
 
 /**
