@@ -1,7 +1,7 @@
 import { IPreviewerProps, useLocale, useRouteMeta, useSiteData } from 'dumi';
 import Previewer from 'dumi/theme-default/builtins/Previewer';
 import Device from 'dumi/theme/slots/Device';
-import React, { type FC } from 'react';
+import React, { useMemo, type FC } from 'react';
 import './index.less';
 
 const MobilePreviewer: FC<IPreviewerProps> = (props) => {
@@ -11,14 +11,16 @@ const MobilePreviewer: FC<IPreviewerProps> = (props) => {
   const { themeConfig } = useSiteData();
   const locale = useLocale();
 
-  const [pathname, search] = props.demoUrl.split('?');
-  const params = new URLSearchParams(search);
+  const demoUrl = useMemo(() => {
+    const [pathname, search] = props.demoUrl.split('?');
+    const params = new URLSearchParams(search);
 
-  if (props.compact) params.set('compact', '');
-  if (props.background) params.set('background', props.background);
-  if (locale.id) params.set('locale', locale.id);
+    if (props.compact) params.set('compact', '');
+    if (props.background) params.set('background', props.background);
+    if (locale.id) params.set('locale', locale.id);
 
-  const demoUrl = `${pathname}?${params.toString()}`.replace(/\?$/, '');
+    return `${pathname}?${params.toString()}`.replace(/\?$/, '');
+  }, [props.demoUrl, props.compact, props.background, locale.id]);
 
   return (
     <Previewer
