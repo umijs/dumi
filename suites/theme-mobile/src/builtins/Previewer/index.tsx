@@ -1,7 +1,7 @@
 import { IPreviewerProps, useLocale, useRouteMeta, useSiteData } from 'dumi';
 import Previewer from 'dumi/theme-default/builtins/Previewer';
 import Device from 'dumi/theme/slots/Device';
-import React, { useCallback, useEffect, useState, type FC } from 'react';
+import React, { useMemo, type FC } from 'react';
 import './index.less';
 
 const MobilePreviewer: FC<IPreviewerProps> = (props) => {
@@ -10,21 +10,17 @@ const MobilePreviewer: FC<IPreviewerProps> = (props) => {
   } = useRouteMeta();
   const { themeConfig } = useSiteData();
   const locale = useLocale();
-  const generateUrl = useCallback((p: typeof props) => {
-    const [pathname, search] = p.demoUrl.split('?');
+
+  const demoUrl = useMemo(() => {
+    const [pathname, search] = props.demoUrl.split('?');
     const params = new URLSearchParams(search);
 
-    if (p.compact) params.set('compact', '');
-    if (p.background) params.set('background', p.background);
+    if (props.compact) params.set('compact', '');
+    if (props.background) params.set('background', props.background);
     if (locale.id) params.set('locale', locale.id);
 
     return `${pathname}?${params.toString()}`.replace(/\?$/, '');
-  }, []);
-  const [demoUrl, setDemoUrl] = useState(() => generateUrl(props));
-
-  useEffect(() => {
-    setDemoUrl(generateUrl(props));
-  }, [props.compact, props.background]);
+  }, [props.demoUrl, props.compact, props.background, locale.id]);
 
   return (
     <Previewer
