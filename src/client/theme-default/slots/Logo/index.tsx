@@ -6,11 +6,8 @@ const Logo: FC = () => {
   const { themeConfig } = useSiteData();
   const locale = useLocale();
 
-  return (
-    <Link
-      className="dumi-default-logo"
-      to={'base' in locale ? locale.base : '/'}
-    >
+  const content = (
+    <>
       {themeConfig.logo !== false && (
         <img
           src={
@@ -21,6 +18,21 @@ const Logo: FC = () => {
         />
       )}
       {themeConfig.name}
+    </>
+  );
+
+  const to = themeConfig.logoLink ?? ('base' in locale ? locale.base : '/');
+  if (to === false) {
+    return <span className="dumi-default-logo">{content}</span>;
+  }
+
+  return /^(https?:)?\/\//i.test(to) ? (
+    <a className="dumi-default-logo" href={to}>
+      {content}
+    </a>
+  ) : (
+    <Link className="dumi-default-logo" to={to}>
+      {content}
     </Link>
   );
 };
