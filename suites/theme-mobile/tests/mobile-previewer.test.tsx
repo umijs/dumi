@@ -2,8 +2,8 @@ import { JSDOM } from 'jsdom';
 import React, { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, test, vi } from 'vitest';
-import { useLocale } from '../src/client/theme-api/useLocale';
-import MobilePreviewer from '../suites/theme-mobile/src/builtins/Previewer';
+import { useLocale } from '../../../src/client/theme-api/useLocale';
+import MobilePreviewer from '../src/builtins/Previewer';
 
 const intl = { locale: 'en-US' };
 
@@ -19,10 +19,7 @@ vi.mock('dumi', () => ({
 vi.mock('dumi/theme-default/builtins/Previewer', () => ({
   default: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock(
-  'dumi/theme/slots/Device',
-  () => import('../suites/theme-mobile/src/slots/Device'),
-);
+vi.mock('dumi/theme/slots/Device', () => import('../src/slots/Device'));
 
 test('mobile previews track URL and display options across renders', () => {
   const { window } = new JSDOM();
