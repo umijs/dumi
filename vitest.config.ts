@@ -2,6 +2,8 @@ import path from 'path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Render workspace components with the same React instance as the test renderer.
+  resolve: { dedupe: ['react', 'react-dom'] },
   test: {
     sequence: {
       hooks: 'parallel',
