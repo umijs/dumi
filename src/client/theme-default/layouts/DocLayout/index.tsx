@@ -1,5 +1,4 @@
 import { ReactComponent as IconSidebar } from '@ant-design/icons-svg/inline-svg/outlined/align-left.svg';
-import animateScrollTo from 'animated-scroll-to';
 import {
   Helmet,
   useIntl,
@@ -18,6 +17,7 @@ import Hero from 'dumi/theme/slots/Hero';
 import Sidebar from 'dumi/theme/slots/Sidebar';
 import Toc from 'dumi/theme/slots/Toc';
 import React, { useEffect, useState, type FC } from 'react';
+import { scrollToHeading } from '../../scrollToHeading';
 import './index.less';
 
 const DocLayout: FC = () => {
@@ -37,14 +37,7 @@ const DocLayout: FC = () => {
 
     if (id) {
       setTimeout(() => {
-        const elm = document.getElementById(decodeURIComponent(id));
-
-        if (elm) {
-          // animated-scroll-to instead of native scroll
-          animateScrollTo(elm.offsetTop - 80, {
-            maxDuration: 300,
-          });
-        }
+        scrollToHeading(decodeURIComponent(id));
       }, 1);
     }
   }, [loading, hash]);
